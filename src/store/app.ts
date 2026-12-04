@@ -105,7 +105,7 @@ export const useApp = create<State>((set, get) => ({
       stop()
     }
     try {
-      set({ cleanup: await api.listCleanup(), cleanupLoading: false })
+      set({ cleanup: await api.listCleanup(refresh), cleanupLoading: false })
     } catch {
       set({ cleanup: [], cleanupLoading: false })
     }

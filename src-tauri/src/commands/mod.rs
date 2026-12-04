@@ -97,7 +97,23 @@ pub fn set_language(state: State<'_, AppState>, language: String) -> CmdResult<S
         settings::save(&state.settings_path, &s).map_err(|e| e.to_string())?;
         s.clone()
     };
-    *state.apps_cache.lock().unwrap() = None;
+    // Rien n'est réanalysé : on retraduit ce qui est déjà en mémoire.
+    let fr = crate::i18n::is_french();
+    let re = |s: &mut String| *s = crate::i18n::retranslate(s, fr);
+    if let Some(apps) = state.apps_cache.lock().unwrap().as_mut() {
+        apps.iter_mut().filter_map(|a| a.protection.as_mut()).for_each(re);
+    }
+    for c in state.cleanup_cache.lock().unwrap().iter_mut() {
+        re(&mut c.title);
+        re(&mut c.description);
+        for i in &mut c.items {
+            // Un nom de fichier reste tel quel ; seuls les libellés fabriqués se traduisent.
+            let file_name = Path::new(&i.path).file_name().map(|n| n.to_string_lossy() == i.label.as_str());
+            if file_name != Some(true) {
+                re(&mut i.label);
+            }
+        }
+    }
     disk::relocalize(&state);
     Ok(s)
 }
@@ -158,8 +174,15 @@ pub async fn scan_leftovers(app: AppHandle, app_ids: Vec<String>) -> CmdResult<H
 }
 
 #[tauri::command]
-pub async fn scan_cleanup(app: AppHandle) -> CmdResult<Vec<CleanupCategory>> {
-    blocking(&app, |_, st| {
+pub async fn scan_cleanup(app: AppHandle, refresh: Option<bool>) -> CmdResult<Vec<CleanupCategory>> {
+    blocking(&app, move |_, st| {
+        // Sans `refresh`, la dernière analyse sert (ex. rechargement après un changement de langue).
+        if !refresh.unwrap_or(true) {
+            let cached = st.cleanup_cache.lock().unwrap().clone();
+            if !cached.is_empty() {
+                return cached;
+            }
+        }
         let mut cats = st.platform.scan_cleanup();
         for c in &mut cats {
             // Vider la Corbeille est une action à part (pas une mise à la Corbeille).

@@ -32,6 +32,60 @@ pub fn trf(fr: &'static str, vars: &[(&str, &dyn Display)]) -> String {
     s
 }
 
+/// Retraduit un texte déjà produit dans l'autre langue (résultats gardés en mémoire).
+/// Gère aussi les textes à variables (« 3 éléments » ↔ « 3 items »). Inconnu : inchangé.
+pub fn retranslate(s: &str, to_french: bool) -> String {
+    for (fr, en) in PAIRS {
+        let (from, to) = if to_french { (en, fr) } else { (fr, en) };
+        if let Some(vars) = match_template(from, s) {
+            let mut out = to.to_string();
+            for (k, v) in vars {
+                out = out.replace(&format!("{{{k}}}"), &v);
+            }
+            return out;
+        }
+    }
+    s.to_string()
+}
+
+/// Si `s` suit le modèle `template` (avec des `{nom}`), renvoie les valeurs des variables.
+fn match_template(template: &str, s: &str) -> Option<Vec<(String, String)>> {
+    // Découpe en morceaux fixes et noms de variables, en alternance.
+    let mut fixed = vec![String::new()];
+    let mut names = Vec::new();
+    let mut rest = template;
+    while let Some(open) = rest.find('{') {
+        let close = rest[open..].find('}')? + open;
+        fixed.last_mut()?.push_str(&rest[..open]);
+        names.push(rest[open + 1..close].to_string());
+        fixed.push(String::new());
+        rest = &rest[close + 1..];
+    }
+    fixed.last_mut()?.push_str(rest);
+
+    let mut s = s.strip_prefix(fixed[0].as_str())?;
+    let mut vars = Vec::new();
+    for (i, name) in names.iter().enumerate() {
+        let next = &fixed[i + 1];
+        let last = i + 1 == names.len();
+        let end = if last {
+            if !s.ends_with(next.as_str()) || s.len() < next.len() {
+                return None;
+            }
+            s.len() - next.len()
+        } else {
+            s.find(next.as_str())?
+        };
+        let value = &s[..end];
+        if value.is_empty() {
+            return None;
+        }
+        vars.push((name.clone(), value.to_string()));
+        s = &s[end + next.len()..];
+    }
+    (names.is_empty() && s.is_empty() || !names.is_empty()).then_some(vars)
+}
+
 fn translate(fr: &'static str, french: bool) -> &'static str {
     if french {
         return fr;
@@ -275,6 +329,19 @@ mod tests {
         for (fr, en) in PAIRS {
             assert_eq!(vars(fr), vars(en), "{fr}");
         }
+    }
+
+    #[test]
+    fn retranslates_results_kept_in_memory() {
+        assert_eq!(retranslate("Corbeille", false), "Trash");
+        assert_eq!(retranslate("Trash", true), "Corbeille");
+        assert_eq!(retranslate("3 éléments", false), "3 items");
+        assert_eq!(retranslate("1 item", true), "1 élément");
+        assert_eq!(retranslate("Sauvegarde d'appareil iOS 00008030", false), "iOS device backup 00008030");
+        assert_eq!(retranslate("Logiciel de sécurité", false), "Security software");
+        // Un nom de fichier n'est jamais touché.
+        assert_eq!(retranslate("Google Chrome", false), "Google Chrome");
+        assert_eq!(retranslate("Trash old", true), "Trash old");
     }
 
     #[test]

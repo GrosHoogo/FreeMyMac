@@ -79,7 +79,7 @@ export const api = {
   prepareUninstall: (appIds: string[]) => call<UninstallPreview>('prepare_uninstall', { appIds }),
   executeUninstall: async (planId: string, leftoverIds: string[]) =>
     toSimReport(await call<ExecutionReport>('execute_uninstall', { planId, leftoverIds })),
-  listCleanup: () => call<CleanupCategory[]>('scan_cleanup'),
+  listCleanup: (refresh = true) => call<CleanupCategory[]>('scan_cleanup', { refresh }),
   executeCleanup: async (itemIds: string[]) => toSimReport(await call<ExecutionReport>('execute_cleanup', { itemIds })),
   listStartup: () => call<StartupItem[]>('list_startup'),
   setStartupEnabled: (id: string, enabled: boolean) => call<StartupChange>('set_startup_enabled', { id, enabled }),
