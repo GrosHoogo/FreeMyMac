@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { AppCard } from '../components/tv/AppCard'
 import { CardRow } from '../components/tv/CardRow'
 import { HeroBanner } from '../components/tv/HeroBanner'
+import { Overview } from '../components/tv/Overview'
 import { formatRelative } from '../lib/format'
 import { rows, suggestions } from '../lib/insights'
 import { useApp } from '../store/app'
@@ -37,6 +38,8 @@ export function Dashboard() {
         onReview={() => open({ type: 'suggestions' })}
         onClean={() => go('cleanup')}
       />
+
+      <Overview sugg={sugg} cleanupPart={cleanupPart} />
 
       <CardRow title={t('Probablement inutiles')} subtitle={t('La raison est affichée sous chaque app')} empty={t('Aucune suggestion : tout semble utilisé.')}>
         {sugg.map((s) => (
