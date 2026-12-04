@@ -3,7 +3,7 @@
 // macOS interdit à une app de s'accorder cet accès : le dernier clic reste à l'utilisateur.
 
 import { motion } from 'framer-motion'
-import { CheckCircle2, FolderOpen, HardDrive, Lock, Settings2, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { AppWindow, CheckCircle2, FolderOpen, HardDrive, Lock, Settings2, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { setAutoScan, setPromptMode } from '../lib/access'
 import { api } from '../lib/api'
@@ -59,6 +59,7 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
   // Lancé par `npm run tauri dev`, le programme n'est pas FreeMyMac.app : l'interrupteur
   // « FreeMyMac » des Réglages ne le concerne pas, macOS suit le terminal qui l'a lancé.
   const [bundled, setBundled] = useState(true)
+  const [bundleNote, setBundleNote] = useState('')
   useEffect(() => {
     api.backendInfo().then((i) => setBundled(i.bundled)).catch(() => {})
   }, [])
@@ -157,13 +158,31 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
           </ol>
           <SettingsRowPreview highlight={phase === 'waiting'} />
           {!bundled && (
-            <p role="alert" className="flex items-start gap-2 rounded-2xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm leading-relaxed text-amber-100">
+            <div role="alert" className="flex items-start gap-3 rounded-2xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm leading-relaxed text-amber-100">
               <TriangleAlert size={16} className="mt-0.5 shrink-0" />
-              <Rich
-                bold="text-white"
-                text={t('Mode développement : FreeMyMac tourne hors de son app (<b>npm run tauri dev</b>). macOS applique alors l’autorisation du terminal qui l’a lancé, pas celle de FreeMyMac. Ouvrez <b>FreeMyMac.app</b>, ou donnez l’accès complet au disque à votre terminal.')}
-              />
-            </p>
+              <div className="min-w-0 flex-1">
+                <p>
+                  <Rich
+                    bold="text-white"
+                    text={t('Mode développement : FreeMyMac tourne hors de son app (<b>npm run tauri dev</b>). macOS ne l’affiche pas dans la liste et applique l’autorisation du terminal qui l’a lancé. Pour l’accès complet au disque, ouvrez la vraie app <b>FreeMyMac.app</b>.')}
+                  />
+                </p>
+                <div className="mt-3 flex items-center gap-3">
+                  <Button
+                    icon={<AppWindow size={16} />}
+                    onClick={() =>
+                      api
+                        .openAppBundle()
+                        .then(() => setBundleNote(t('FreeMyMac.app s’ouvre : donnez-lui l’accès depuis sa propre fenêtre.')))
+                        .catch(() => setBundleNote(t('FreeMyMac.app n’est pas encore compilée : lancez « npm run app » dans le terminal.')))
+                    }
+                  >
+                    {t('Ouvrir FreeMyMac.app')}
+                  </Button>
+                  {bundleNote && <span className="text-amber-100/80">{bundleNote}</span>}
+                </div>
+              </div>
+            </div>
           )}
           {phase === 'waiting' ? (
             <div className="flex items-center gap-3 text-white/60">

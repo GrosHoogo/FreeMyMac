@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "tauri": "tauri",
+    "app": "sh scripts/app.sh",
     "test:rust": "cd src-tauri && cargo test"
   },
   "dependencies": {

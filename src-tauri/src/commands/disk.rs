@@ -313,6 +313,20 @@ pub fn open_full_disk_access_settings() -> CmdResult<()> {
     Ok(())
 }
 
+/// En développement (`npm run tauri dev`), ouvre `FreeMyMac.app` compilée à côté du
+/// programme (`target/debug/bundle/macos/`) : c'est elle que macOS autorise.
+#[tauri::command]
+pub fn open_app_bundle() -> CmdResult<()> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let bundle = exe
+        .parent()
+        .map(|d| d.join("bundle/macos/FreeMyMac.app"))
+        .filter(|b| b.join("Contents/MacOS").is_dir())
+        .ok_or_else(|| tr("FreeMyMac.app introuvable : lancez « npm run app ».").to_string())?;
+    std::process::Command::new("/usr/bin/open").arg(&bundle).spawn().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 /// Retire l'accès complet au disque accordé à FreeMyMac (`tccutil reset`).
 /// Ne touche qu'à l'autorisation de FreeMyMac, jamais à celles des autres apps.
 /// Renvoie l'état relu ; si macOS refuse, l'utilisateur passe par les Réglages.

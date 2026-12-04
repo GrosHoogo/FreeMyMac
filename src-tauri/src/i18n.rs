@@ -267,6 +267,7 @@ const PAIRS: &[(&str, &str)] = &[
     ("emplacement système non pris en charge : {path}", "unsupported system location: {path}"),
     ("aperçu expiré : préparez-le de nouveau", "preview expired: prepare it again"),
     ("indisponible en mode démonstration", "unavailable in demo mode"),
+    ("FreeMyMac.app introuvable : lancez « npm run app ».", "FreeMyMac.app not found: run “npm run app”."),
     ("macOS n'a pas pu retirer l'accès : désactivez FreeMyMac dans les Réglages.", "macOS couldn't remove the access: turn FreeMyMac off in System Settings."),
     ("chemin invalide", "invalid path"),
     ("dossier essentiel : {path}", "essential folder: {path}"),

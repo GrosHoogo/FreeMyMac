@@ -327,7 +327,10 @@ const en: Record<string, string> = {
   "FreeMyMac ne verra plus vos Documents, le Bureau, les Téléchargements ni les données des apps. Rien n’est supprimé.": "FreeMyMac will no longer see your Documents, Desktop, Downloads or app data. Nothing is deleted.",
   "Retirer l’accès": "Remove access",
   "Retirer l’accès…": "Remove access…",
-  "Mode développement : FreeMyMac tourne hors de son app (<b>npm run tauri dev</b>). macOS applique alors l’autorisation du terminal qui l’a lancé, pas celle de FreeMyMac. Ouvrez <b>FreeMyMac.app</b>, ou donnez l’accès complet au disque à votre terminal.": "Development mode: FreeMyMac is running outside its app (<b>npm run tauri dev</b>). macOS then applies the permission of the terminal that launched it, not FreeMyMac’s. Open <b>FreeMyMac.app</b>, or give your terminal Full Disk Access.",
+  "Mode développement : FreeMyMac tourne hors de son app (<b>npm run tauri dev</b>). macOS ne l’affiche pas dans la liste et applique l’autorisation du terminal qui l’a lancé. Pour l’accès complet au disque, ouvrez la vraie app <b>FreeMyMac.app</b>.": "Development mode: FreeMyMac is running outside its app (<b>npm run tauri dev</b>). macOS doesn’t show it in the list and applies the permission of the terminal that launched it. For Full Disk Access, open the real app, <b>FreeMyMac.app</b>.",
+  "FreeMyMac.app s’ouvre : donnez-lui l’accès depuis sa propre fenêtre.": "FreeMyMac.app is opening: grant access from its own window.",
+  "FreeMyMac.app n’est pas encore compilée : lancez « npm run app » dans le terminal.": "FreeMyMac.app isn’t built yet: run “npm run app” in the terminal.",
+  "Ouvrir FreeMyMac.app": "Open FreeMyMac.app",
   // --- Demo data ---
   "Conteneur sandbox créé par macOS pour cette app": "Sandbox container macOS created for this app",
   "Service de mise à jour lancé à l'ouverture de session": "Update service started at login",

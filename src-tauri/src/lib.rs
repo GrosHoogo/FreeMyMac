@@ -130,6 +130,7 @@ pub fn run() {
             commands::disk::open_full_disk_access_settings,
             commands::disk::reveal_self,
             commands::disk::revoke_full_disk_access,
+            commands::disk::open_app_bundle,
             commands::mark_access_prompted,
             commands::actions::prepare_uninstall,
             commands::actions::execute_uninstall,

@@ -94,6 +94,8 @@ export const api = {
   revealInFinder: (path: string) => call<void>('reveal_in_finder', { path }),
   openFullDiskAccessSettings: () => call<void>('open_full_disk_access_settings'),
   revealSelf: () => call<void>('reveal_self'),
+  /** En développement : ouvre FreeMyMac.app compilée à côté du programme. */
+  openAppBundle: () => call<void>('open_app_bundle'),
   /** La demande d'accès a été montrée : elle ne s'ouvrira plus d'elle-même. */
   markAccessPrompted: () => call<Settings>('mark_access_prompted'),
   /** Retire l'accès complet au disque de FreeMyMac ; renvoie l'état relu. */

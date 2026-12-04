@@ -109,7 +109,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
   await delay(120)
   switch (cmd) {
     case 'backend_info':
-      return { platform: 'navigateur (mock)', version: '0.1.0', dataDir: '—', bundled: true } as T
+      return { platform: 'navigateur (mock)', version: '0.1.0', dataDir: '—', bundled: !new URLSearchParams(location.search).has('devbin') } as T
     case 'get_settings':
       return { ...settings } as T
     case 'set_dry_run': {
@@ -258,6 +258,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       return undefined as T
     case 'reveal_in_finder':
     case 'reveal_self':
+    case 'open_app_bundle':
       return undefined as T
     default:
       throw `commande inconnue : ${cmd}`
