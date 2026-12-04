@@ -7,6 +7,8 @@ import type { CleanupCategory, SimReport } from '../../types/ui'
 import { Sheet } from '../Sheet'
 import { Button, Checkbox } from '../ui'
 import { RunResult, Running } from './RunResult'
+import { t } from '../../i18n'
+import { Rich } from '../../i18n/Rich'
 
 export function CleanupSheet({ category }: { category: CleanupCategory }) {
   const close = useApp((s) => s.close)
@@ -34,39 +36,39 @@ export function CleanupSheet({ category }: { category: CleanupCategory }) {
         phase === 'review' ? (
           <>
             <div className="flex-1 text-white/60">
-              Sélection : <b className="text-xl text-white">{formatBytes(total)}</b>
+              <Rich bold="text-xl text-white" text={t('Sélection : <b>{size}</b>', { size: formatBytes(total) })} />
             </div>
-            <Button variant="ghost" onClick={close}>Annuler</Button>
+            <Button variant="ghost" onClick={close}>{t('Annuler')}</Button>
             <Button
               variant={dryRun ? 'primary' : category.permanent ? 'danger' : 'primary'}
               icon={<Sparkles size={18} />}
               disabled={blocked}
               onClick={run}
             >
-              {dryRun ? 'Simuler le nettoyage' : category.permanent ? 'Supprimer définitivement' : 'Mettre à la Corbeille'}
+              {dryRun ? t('Simuler le nettoyage') : category.permanent ? t('Supprimer définitivement') : t('Mettre à la Corbeille')}
             </Button>
           </>
         ) : phase === 'done' ? (
           <>
             <div className="flex-1" />
-            <Button variant="primary" onClick={close}>Terminé</Button>
+            <Button variant="primary" onClick={close}>{t('Terminé')}</Button>
           </>
         ) : null
       }
     >
-      {phase === 'running' && <Running label="Nettoyage en cours…" />}
-      {phase === 'done' && report && <RunResult report={report} verb="libérés" />}
+      {phase === 'running' && <Running label={t('Nettoyage en cours…')} />}
+      {phase === 'done' && report && <RunResult report={report} />}
       {phase === 'review' && (
         <>
           {category.permanent && (
             <div className="mb-5 flex items-start gap-3 rounded-2xl bg-red-500/10 p-4 text-red-200">
               <AlertTriangle size={20} className="mt-0.5 shrink-0" />
               <div className="flex-1">
-                <p className="font-semibold">Action définitive</p>
-                <p className="text-sm text-red-200/80">Ces fichiers ne passent pas par la Corbeille et ne pourront pas être récupérés.</p>
+                <p className="font-semibold">{t('Action définitive')}</p>
+                <p className="text-sm text-red-200/80">{t('Ces fichiers ne passent pas par la Corbeille et ne pourront pas être récupérés.')}</p>
                 <label className="mt-3 flex items-center gap-3 text-sm">
-                  <Checkbox checked={ack} onChange={setAck} label="Je comprends que c'est définitif" />
-                  Je comprends que c’est définitif
+                  <Checkbox checked={ack} onChange={setAck} label={t('Je comprends que c’est définitif')} />
+                  {t('Je comprends que c’est définitif')}
                 </label>
               </div>
             </div>
@@ -90,7 +92,7 @@ export function CleanupSheet({ category }: { category: CleanupCategory }) {
                   <div className="text-[16px] font-medium text-white">{i.label}</div>
                   <div className="truncate font-mono text-xs text-white/40">{i.path}</div>
                 </div>
-                <span className="text-sm text-white/40">modifié {formatRelative(i.modifiedAt)}</span>
+                <span className="text-sm text-white/40">{t('modifié {when}', { when: formatRelative(i.modifiedAt) })}</span>
                 <span className="w-24 text-right font-semibold text-white/85">{formatBytes(i.sizeBytes)}</span>
               </li>
             ))}

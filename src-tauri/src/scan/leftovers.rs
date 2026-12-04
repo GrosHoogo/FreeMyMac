@@ -3,6 +3,7 @@
 //! Confiance moyenne : le nom correspond au nom de l'app.
 //! Un élément qui correspond aussi à une AUTRE app installée n'est jamais proposé.
 
+use crate::i18n::trf;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -72,9 +73,9 @@ pub fn find(target: &AppInfo, installed: &[AppInfo], home: &Path, full_disk_acce
                 continue;
             }
             let (confidence, reason) = match &target.bundle_id {
-                Some(id) if matches_id(&fname, id) => (Confidence::High, format!("Correspond exactement à l'identifiant {id}")),
+                Some(id) if matches_id(&fname, id) => (Confidence::High, trf("Correspond exactement à l'identifiant {id}", &[("id", &id)])),
                 _ if name_key.len() >= 4 && normalize(&stem(&fname)) == name_key => {
-                    (Confidence::Medium, format!("Porte le nom de l'app « {} »", target.name))
+                    (Confidence::Medium, trf("Porte le nom de l'app « {name} »", &[("name", &target.name)]))
                 }
                 _ => continue,
             };

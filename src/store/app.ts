@@ -8,6 +8,7 @@ import { autoScanPending, promptMode, setAutoScan } from '../lib/access'
 import { api, onScanProgress } from '../lib/api'
 import { useDisk } from './disk'
 import type { CleanupCategory } from '../types/ui'
+import { lang } from '../i18n'
 
 export type Screen = 'home' | 'apps' | 'disk' | 'cleanup' | 'startup' | 'journal' | 'settings'
 
@@ -64,7 +65,7 @@ export const useApp = create<State>((set, get) => ({
   cleanup: [],
   cleanupLoading: true,
   status: { fullDiskAccess: false },
-  settings: { dryRun: true },
+  settings: { dryRun: true, language: lang() },
   loading: true,
   progress: null,
   error: null,
@@ -84,6 +85,8 @@ export const useApp = create<State>((set, get) => ({
   load: async (refresh = false) => {
     set({ loading: true, error: null, progress: null, cleanupLoading: true, selection: new Set() })
     const stop = await onScanProgress((progress) => set({ progress }))
+    // Le backend produit ses textes (catégories, refus…) dans la langue de l'interface.
+    await api.setLanguage(lang()).catch(() => {})
     try {
       const [apps, disk, settings, status] = await Promise.all([
         api.listApps(refresh),

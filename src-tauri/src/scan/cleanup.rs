@@ -1,5 +1,6 @@
 //! Analyse de ce qui peut être nettoyé (lecture seule : tailles et dates uniquement).
 
+use crate::i18n::{tr, trf};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -110,8 +111,8 @@ pub fn scan(home: &Path, full_disk_access: bool) -> Vec<CleanupCategory> {
     let caches = sized_children(&lib.join("Caches"), 20 * MB, &["Homebrew"]);
     cats.extend(category(
         "caches",
-        "Caches des applications",
-        "Fichiers temporaires que les apps recréent au besoin.",
+        tr("Caches des applications"),
+        tr("Fichiers temporaires que les apps recréent au besoin."),
         "#3B82F6",
         CleanupIcon::Caches,
         false,
@@ -131,14 +132,14 @@ pub fn scan(home: &Path, full_disk_access: bool) -> Vec<CleanupCategory> {
         if p.is_dir() {
             let s = allocated_size(&p);
             if s >= 10 * MB {
-                xcode.push(item(&p, label.into(), s, pre));
+                xcode.push(item(&p, tr(label).into(), s, pre));
             }
         }
     }
     cats.extend(category(
         "xcode",
         "Xcode",
-        "Builds intermédiaires, symboles et caches de simulateurs. Les archives ne sont pas cochées.",
+        tr("Builds intermédiaires, symboles et caches de simulateurs. Les archives ne sont pas cochées."),
         "#1C7CF4",
         CleanupIcon::Xcode,
         false,
@@ -161,8 +162,8 @@ pub fn scan(home: &Path, full_disk_access: bool) -> Vec<CleanupCategory> {
     dl.sort_by(|a, b| b.size_bytes.cmp(&a.size_bytes));
     cats.extend(category(
         "downloads",
-        "Vieux installeurs",
-        "Fichiers .dmg, .pkg et .xip de plus de 30 jours dans Téléchargements (.zip non cochés).",
+        tr("Vieux installeurs"),
+        tr("Fichiers .dmg, .pkg et .xip de plus de 30 jours dans Téléchargements (.zip non cochés)."),
         "#F59E0B",
         CleanupIcon::Downloads,
         false,
@@ -173,8 +174,8 @@ pub fn scan(home: &Path, full_disk_access: bool) -> Vec<CleanupCategory> {
     let logs = sized_children(&lib.join("Logs"), MB, &[]);
     cats.extend(category(
         "logs",
-        "Journaux",
-        "Fichiers de logs des apps et rapports de plantage.",
+        tr("Journaux"),
+        tr("Fichiers de logs des apps et rapports de plantage."),
         "#8B5CF6",
         CleanupIcon::Logs,
         false,
@@ -187,12 +188,12 @@ pub fn scan(home: &Path, full_disk_access: bool) -> Vec<CleanupCategory> {
         .is_dir()
         .then(|| allocated_size(&brew))
         .filter(|s| *s >= 10 * MB)
-        .map(|s| vec![item(&brew, "Cache des téléchargements Homebrew".into(), s, true)])
+        .map(|s| vec![item(&brew, tr("Cache des téléchargements Homebrew").into(), s, true)])
         .unwrap_or_default();
     cats.extend(category(
         "brew",
         "Homebrew",
-        "Téléchargements gardés en cache par Homebrew.",
+        tr("Téléchargements gardés en cache par Homebrew."),
         "#FBB040",
         CleanupIcon::Brew,
         false,
@@ -207,12 +208,12 @@ pub fn scan(home: &Path, full_disk_access: bool) -> Vec<CleanupCategory> {
         if n > 0 {
             cats.extend(category(
                 "trash",
-                "Corbeille",
-                "Vider la Corbeille est définitif : ces fichiers ne pourront pas être récupérés.",
+                tr("Corbeille"),
+                tr("Vider la Corbeille est définitif : ces fichiers ne pourront pas être récupérés."),
                 "#EF4444",
                 CleanupIcon::Trash,
                 true,
-                vec![item(&trash, format!("{n} élément{}", if n > 1 { "s" } else { "" }), s, false)],
+                vec![item(&trash, trf(if n > 1 { "{n} éléments" } else { "{n} élément" }, &[("n", &n)]), s, false)],
             ));
         }
     }
@@ -227,13 +228,13 @@ pub fn scan(home: &Path, full_disk_access: bool) -> Vec<CleanupCategory> {
     let backups = lib.join("Application Support/MobileSync/Backup");
     if full_disk_access && backups.is_dir() {
         for (p, s) in sized_children(&backups, GB, &[]) {
-            big.push(item(&p, format!("Sauvegarde d'appareil iOS {}", &name(&p)[..8.min(name(&p).len())]), s, false));
+            big.push(item(&p, trf("Sauvegarde d'appareil iOS {id}", &[("id", &&name(&p)[..8.min(name(&p).len())])]), s, false));
         }
     }
     cats.extend(category(
         "large",
-        "Gros fichiers",
-        "Fichiers de plus de 1 Go. À vérifier un par un : jamais cochés d'office.",
+        tr("Gros fichiers"),
+        tr("Fichiers de plus de 1 Go. À vérifier un par un : jamais cochés d'office."),
         "#14B8A6",
         CleanupIcon::Large,
         false,

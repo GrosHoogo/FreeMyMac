@@ -1,10 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { setLangForTests } from '../i18n'
 import { formatBytes, formatRelative } from './format'
 import { mockInvoke } from './mock-api'
 import type { AppInfo } from '../bindings/AppInfo'
 import type { Settings } from '../bindings/Settings'
 
 const nbsp = (s: string) => s.replace(/\s/g, ' ')
+
+beforeAll(() => setLangForTests('fr'))
 
 describe('formatBytes', () => {
   it('affiche les unités du Finder', () => {

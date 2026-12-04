@@ -65,6 +65,7 @@ export function iconUrl(path: string): string {
 export const api = {
   backendInfo: () => call<BackendInfo>('backend_info'),
   getSettings: () => call<Settings>('get_settings'),
+  setLanguage: (language: string) => call<Settings>('set_language', { language }),
   setDryRun: (enabled: boolean, confirmation?: string) =>
     call<Settings>('set_dry_run', { enabled, confirmation: confirmation ?? null }),
   listApps: (refresh = false) => call<AppInfo[]>('list_apps', { refresh }),

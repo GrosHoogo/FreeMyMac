@@ -11,8 +11,9 @@ import apps from '../mocks/apps.json'
 import { mockDiskChildren, mockDiskForget, mockDiskSize, mockDiskSummary } from '../mocks/disk'
 import { mockCleanup, mockLeftovers, mockStartup } from '../mocks/system'
 import type { CleanupCategory, StartupItem, UninstallMethod, UninstallPreview } from '../types/ui'
+import { lang, t } from '../i18n'
 
-const settings: Settings = { dryRun: true }
+const settings: Settings = { dryRun: true, language: 'en' }
 const plans = new Map<string, UninstallPreview>()
 const diskPlans = new Map<string, TrashPreview>()
 let diskScanned = false
@@ -62,7 +63,8 @@ function report(items: Item[]): ExecutionReport {
 /** Entrées de journal produites par les fonctions simulées. */
 const mockJournal: JournalEntry[] = []
 
-export const DISABLE_DRY_RUN_PHRASE = 'JE COMPRENDS'
+/** Phrase à taper pour désactiver la simulation (le backend accepte les deux langues). */
+export const DISABLE_DRY_RUN_PHRASE = lang() === 'fr' ? 'JE COMPRENDS' : 'I UNDERSTAND'
 
 function log(action: string, target: string | null, status: string, message: string | null = null) {
   mockJournal.unshift({
@@ -105,13 +107,16 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       return { ...settings } as T
     case 'set_dry_run': {
       const enabled = Boolean(args.enabled)
-      if (!enabled && String(args.confirmation ?? '').trim() !== DISABLE_DRY_RUN_PHRASE) {
-        throw `Pour désactiver la simulation, tapez « ${DISABLE_DRY_RUN_PHRASE} ».`
+      if (!enabled && !['JE COMPRENDS', 'I UNDERSTAND'].includes(String(args.confirmation ?? '').trim())) {
+        throw t('Pour désactiver la simulation, tapez « {phrase} ».', { phrase: DISABLE_DRY_RUN_PHRASE })
       }
       settings.dryRun = enabled
       log('settings.dryRun', null, enabled ? 'enabled' : 'disabled')
       return { ...settings } as T
     }
+    case 'set_language':
+      settings.language = String(args.language)
+      return { ...settings } as T
     case 'list_apps':
       return sim.apps as T
     case 'system_status':

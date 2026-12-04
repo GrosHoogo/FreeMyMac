@@ -1,4 +1,5 @@
 pub mod commands;
+pub mod i18n;
 pub mod inventory;
 pub mod model;
 pub mod platform;
@@ -60,6 +61,7 @@ pub fn run() {
             let settings_path = data_dir.join("settings.json");
             let journal = Journal::new(data_dir.join("journal.jsonl"));
             let s = settings::load(&settings_path);
+            i18n::set_language(&s.language);
             let platform = select_platform(&home, &data_dir);
             let guard = Guard::new(&home, &data_dir);
             let _ = journal.record(
@@ -108,6 +110,7 @@ pub fn run() {
             commands::disk::disk_scan_cancel,
             commands::disk::disk_scan_progress,
             commands::disk::disk_summary,
+            commands::set_language,
             commands::disk::disk_children,
             commands::disk::disk_plan_trash,
             commands::disk::disk_forget,

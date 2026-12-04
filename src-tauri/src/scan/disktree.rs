@@ -6,6 +6,7 @@
 //! ne garde que ce qui compte : les fichiers de moins de 1 Mo sont regroupés par
 //! dossier, et les dossiers de moins de 1 Mo ne sont pas détaillés.
 
+use crate::i18n::tr;
 use std::collections::HashSet;
 use std::fs;
 use std::os::unix::fs::MetadataExt;
@@ -291,10 +292,10 @@ pub fn categories(tree: &Node, root: &Path, home: &Path, used: u64, hidden: u64)
     let unmeasured = used.saturating_sub(tree.size + hidden);
 
     let p = |path: PathBuf| Some(path.to_string_lossy().into_owned());
-    let cat = |id: &str, label: &str, description: &str, color: &str, size_bytes: u64, path: Option<String>| StorageCategory {
+    let cat = |id: &str, label: &'static str, description: &'static str, color: &str, size_bytes: u64, path: Option<String>| StorageCategory {
         id: id.into(),
-        label: label.into(),
-        description: description.into(),
+        label: tr(label).into(),
+        description: tr(description).into(),
         color: color.into(),
         size_bytes,
         path,

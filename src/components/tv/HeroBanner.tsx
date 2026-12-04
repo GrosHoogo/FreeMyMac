@@ -5,6 +5,8 @@ import { ArrowRight, Sparkles } from 'lucide-react'
 import type { DiskUsage } from '../../bindings/DiskUsage'
 import { formatBytes } from '../../lib/format'
 import { Button } from '../ui'
+import { t } from '../../i18n'
+import { Rich } from '../../i18n/Rich'
 
 type Props = {
   reclaimable: number
@@ -27,7 +29,7 @@ export function HeroBanner({ reclaimable, appsPart, cleanupPart, cleanupLoading,
         animate={{ opacity: 1, y: 0 }}
         className="flex items-center gap-2 text-lg font-medium text-white/60"
       >
-        <Sparkles size={18} /> Espace récupérable estimé
+        <Sparkles size={18} /> {t('Espace récupérable estimé')}
       </motion.p>
       <motion.h1
         initial={{ opacity: 0, y: 20 }}
@@ -43,9 +45,11 @@ export function HeroBanner({ reclaimable, appsPart, cleanupPart, cleanupLoading,
         transition={{ delay: 0.15 }}
         className="mt-4 max-w-2xl text-xl leading-relaxed text-white/65"
       >
-        {formatBytes(appsPart)} dans des applications probablement inutiles,{' '}
-        {cleanupLoading ? 'caches et journaux en cours d’analyse…' : `${formatBytes(cleanupPart)} de caches, journaux et vieux installeurs.`}{' '}
-        Rien n'est supprimé sans votre accord.
+        {t('{size} dans des applications probablement inutiles,', { size: formatBytes(appsPart) })}{' '}
+        {cleanupLoading
+          ? t('caches et journaux en cours d’analyse…')
+          : t('{size} de caches, journaux et vieux installeurs.', { size: formatBytes(cleanupPart) })}{' '}
+        {t("Rien n'est supprimé sans votre accord.")}
       </motion.p>
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -54,10 +58,10 @@ export function HeroBanner({ reclaimable, appsPart, cleanupPart, cleanupLoading,
         className="mt-8 flex gap-4"
       >
         <Button variant="primary" size="lg" icon={<ArrowRight size={20} />} onClick={onReview}>
-          Examiner les suggestions
+          {t('Examiner les suggestions')}
         </Button>
         <Button size="lg" onClick={onClean}>
-          Nettoyer le système
+          {t('Nettoyer le système')}
         </Button>
       </motion.div>
 
@@ -65,10 +69,10 @@ export function HeroBanner({ reclaimable, appsPart, cleanupPart, cleanupLoading,
         <div className="mt-12 max-w-3xl">
           <div className="mb-2 flex justify-between text-sm text-white/55">
             <span>
-              Disque : <b className="text-white/85">{formatBytes(used)}</b> utilisés sur {formatBytes(disk.totalBytes)}
+              <Rich bold="text-white/85" text={t('Disque : <b>{used}</b> utilisés sur {total}', { used: formatBytes(used), total: formatBytes(disk.totalBytes) })} />
             </span>
             <span>
-              <b className="text-white/85">{formatBytes(disk.freeBytes)}</b> libres
+              <Rich bold="text-white/85" text={t('<b>{free}</b> libres', { free: formatBytes(disk.freeBytes) })} />
             </span>
           </div>
           <div className="relative h-2.5 overflow-hidden rounded-full bg-white/10">
@@ -85,7 +89,7 @@ export function HeroBanner({ reclaimable, appsPart, cleanupPart, cleanupLoading,
               className="absolute inset-0 origin-left rounded-full bg-white/85"
             />
           </div>
-          <p className="mt-2 text-xs text-white/40">En blanc : l'occupation après avoir appliqué toutes les suggestions.</p>
+          <p className="mt-2 text-xs text-white/40">{t("En blanc : l'occupation après avoir appliqué toutes les suggestions.")}</p>
         </div>
       )}
     </section>

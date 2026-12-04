@@ -2,6 +2,7 @@
 //! préparation d'une mise à la Corbeille. Rien n'est supprimé ici : la
 //! suppression passe par `execute_plan` (garde-fou, simulation, journal).
 
+use crate::i18n::{tr, trf};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -77,7 +78,7 @@ fn summarize(st: &AppState, root: &Path, tree: &Node, files: u64, unreadable: u6
 #[tauri::command]
 pub fn disk_scan_start(app: AppHandle, state: State<'_, AppState>, root: Option<String>) -> CmdResult<()> {
     if state.platform.name() == "mock" {
-        return Err("analyse du disque indisponible en mode démonstration".into());
+        return Err(tr("analyse du disque indisponible en mode démonstration").into());
     }
     let root = PathBuf::from(root.unwrap_or_else(|| "/".into()));
     if !root.is_absolute() || !root.is_dir() {
@@ -88,7 +89,7 @@ pub fn disk_scan_start(app: AppHandle, state: State<'_, AppState>, root: Option<
     {
         let mut d = state.disk.lock().unwrap();
         if d.scanner.is_some() {
-            return Err("une analyse est déjà en cours".into());
+            return Err(tr("une analyse est déjà en cours").into());
         }
         d.scanner = Some(scanner.clone());
     }
@@ -173,7 +174,7 @@ pub fn disk_children(state: State<'_, AppState>, path: String) -> CmdResult<Vec<
     let tree = d.tree.as_ref().ok_or("aucune analyse du disque")?;
     let path = PathBuf::from(path);
     let rel = relative(&d.root, &path).ok_or("chemin hors de l'analyse")?;
-    let node = tree.find(&rel).ok_or("élément introuvable dans l'analyse")?;
+    let node = tree.find(&rel).ok_or(tr("élément introuvable dans l'analyse"))?;
     let mut out: Vec<DiskEntry> = node
         .children
         .iter()
@@ -184,14 +185,14 @@ pub fn disk_children(state: State<'_, AppState>, path: String) -> CmdResult<Vec<
         let rest = &node.children[MAX_LISTED..];
         out.push(DiskEntry {
             path: format!("{}#reste", path.display()),
-            name: format!("{} autres éléments", rest.len()),
+            name: trf("{n} autres éléments", &[("n", &rest.len())]),
             kind: DiskEntryKind::Others,
             size_bytes: rest.iter().map(|c| c.size).sum(),
             items: rest.iter().map(|c| c.items).sum(),
             modified_at: None,
             has_children: false,
             unreadable: false,
-            protection: Some("trop d'éléments pour être listés un par un : ouvrez le dossier dans le Finder".into()),
+            protection: Some(tr("trop d'éléments pour être listés un par un : ouvrez le dossier dans le Finder").into()),
         });
     }
     Ok(out)
@@ -226,7 +227,7 @@ pub fn disk_plan_trash(state: State<'_, AppState>, paths: Vec<String>) -> CmdRes
             continue;
         }
         if size.is_none() || !state.platform.exists(&path) {
-            refused.push(RefusedPath { path: shown, reason: "introuvable (déjà supprimé ?)".into() });
+            refused.push(RefusedPath { path: shown, reason: tr("introuvable (déjà supprimé ?)").into() });
             continue;
         }
         actions.push(PlannedAction {
@@ -270,12 +271,20 @@ pub async fn disk_forget(app: AppHandle, paths: Vec<String>) -> CmdResult<Option
     .await
 }
 
+/// Refait le résumé en mémoire (catégories) dans la langue choisie.
+pub(crate) fn relocalize(st: &AppState) {
+    let mut d = st.disk.lock().unwrap();
+    let (Some(tree), Some(old)) = (d.tree.as_ref(), d.summary.clone()) else { return };
+    let s = summarize(st, &d.root, tree, old.files, old.unreadable_dirs, old.duration_ms, old.cancelled);
+    d.summary = Some(s);
+}
+
 /// Montre l'élément dans le Finder (ne modifie rien).
 #[tauri::command]
 pub fn reveal_in_finder(path: String) -> CmdResult<()> {
     let p = Path::new(&path);
     if !p.is_absolute() || p.symlink_metadata().is_err() {
-        return Err("élément introuvable".into());
+        return Err(tr("élément introuvable").into());
     }
     std::process::Command::new("open").arg("-R").arg(p).spawn().map_err(|e| e.to_string())?;
     Ok(())

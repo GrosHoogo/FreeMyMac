@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { TABS } from '../../lib/labels'
 import { useApp } from '../../store/app'
 import { DryRunBadge } from '../ui'
+import { t } from '../../i18n'
 
 
 export function GlassNav() {
@@ -16,28 +17,28 @@ export function GlassNav() {
         BroomMyMac
       </div>
       <nav
-        aria-label="Navigation principale"
+        aria-label={t('Navigation principale')}
         className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.08] p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)] backdrop-blur-2xl backdrop-saturate-150"
       >
-        {TABS.map((t, i) => (
+        {TABS.map((tab, i) => (
           <button
-            key={t.id}
+            key={tab.id}
             type="button"
             data-focusable
-            aria-current={screen === t.id ? 'page' : undefined}
-            title={`${t.label} (⌘${i + 1})`}
-            onClick={() => go(t.id)}
+            aria-current={screen === tab.id ? 'page' : undefined}
+            title={`${tab.label} (⌘${i + 1})`}
+            onClick={() => go(tab.id)}
             className="relative rounded-full px-5 py-2 text-[15px] font-semibold outline-none transition-transform focus-visible:scale-110"
           >
-            {screen === t.id && (
+            {screen === tab.id && (
               <motion.span
                 layoutId="nav-pill"
                 className="absolute inset-0 rounded-full bg-white"
                 transition={{ type: 'spring', stiffness: 400, damping: 34 }}
               />
             )}
-            <span className={`relative ${screen === t.id ? 'text-black' : 'text-white/75 hover:text-white'}`}>
-              {t.label}
+            <span className={`relative ${screen === tab.id ? 'text-black' : 'text-white/75 hover:text-white'}`}>
+              {tab.label}
             </span>
           </button>
         ))}

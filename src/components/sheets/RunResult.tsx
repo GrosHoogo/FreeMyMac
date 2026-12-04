@@ -5,6 +5,7 @@ import { CheckCircle2, FlaskConical } from 'lucide-react'
 import { formatBytes } from '../../lib/format'
 import type { SimReport } from '../../types/ui'
 import { Pill } from '../ui'
+import { t } from '../../i18n'
 
 export function Running({ label }: { label: string }) {
   return (
@@ -20,13 +21,13 @@ export function Running({ label }: { label: string }) {
 }
 
 const STATUS = {
-  simulated: { label: 'Simulé', tone: 'good' },
-  done: { label: 'Fait', tone: 'good' },
-  refused: { label: 'Refusé', tone: 'warn' },
-  failed: { label: 'Échec', tone: 'bad' },
+  simulated: { label: t('Simulé'), tone: 'good' },
+  done: { label: t('Fait'), tone: 'good' },
+  refused: { label: t('Refusé'), tone: 'warn' },
+  failed: { label: t('Échec'), tone: 'bad' },
 } as const
 
-export function RunResult({ report, verb }: { report: SimReport; verb: string }) {
+export function RunResult({ report }: { report: SimReport }) {
   const simulated = report.dryRun
   return (
     <div>
@@ -34,12 +35,12 @@ export function RunResult({ report, verb }: { report: SimReport; verb: string })
         {simulated ? <FlaskConical size={36} className="text-emerald-300" /> : <CheckCircle2 size={36} className="text-emerald-300" />}
         <div>
           <p className="text-2xl font-semibold text-white">
-            {simulated ? `${formatBytes(report.bytes)} seraient ${verb}` : `${formatBytes(report.bytes)} ${verb}`}
+            {t(simulated ? '{size} seraient libérés' : '{size} libérés', { size: formatBytes(report.bytes) })}
           </p>
           <p className="text-white/55">
             {simulated
-              ? 'Simulation : aucun fichier n’a été modifié. Chaque action est inscrite au journal.'
-              : 'Les fichiers sont dans la Corbeille (récupérables), les réglages .plist sauvegardés. Chaque action est inscrite au journal.'}
+              ? t('Simulation : aucun fichier n’a été modifié. Chaque action est inscrite au journal.')
+              : t('Les fichiers sont dans la Corbeille (récupérables), les réglages .plist sauvegardés. Chaque action est inscrite au journal.')}
           </p>
         </div>
       </div>

@@ -4,11 +4,12 @@ import { AppIcon } from '../components/tv/AppIcon'
 import { Pill, Toggle } from '../components/ui'
 import { api } from '../lib/api'
 import type { StartupItem, StartupKind } from '../types/ui'
+import { plural, t } from '../i18n'
 
 const GROUPS: { kind: StartupKind; title: string; hint: string }[] = [
-  { kind: 'loginItem', title: 'Ouverture de session', hint: 'Apps lancées quand vous vous connectez.' },
-  { kind: 'launchAgent', title: 'Agents en arrière-plan', hint: 'Services d’apps (mises à jour, synchronisation) lancés pour votre compte.' },
-  { kind: 'launchDaemon', title: 'Services système', hint: 'Lancés au démarrage du Mac pour tous les utilisateurs.' },
+  { kind: 'loginItem', title: t('Ouverture de session'), hint: t('Apps lancées quand vous vous connectez.') },
+  { kind: 'launchAgent', title: t('Agents en arrière-plan'), hint: t('Services d’apps (mises à jour, synchronisation) lancés pour votre compte.') },
+  { kind: 'launchDaemon', title: t('Services système'), hint: t('Lancés au démarrage du Mac pour tous les utilisateurs.') },
 ]
 
 export function Startup() {
@@ -26,13 +27,18 @@ export function Startup() {
     try {
       const { item: updated, outcome } = await api.setStartupEnabled(item.id, enabled)
       setItems((list) => list.map((i) => (i.id === updated.id ? updated : i)))
-      const verb = enabled ? 'réactivé' : 'désactivé'
-      setNote(
+      const text =
         outcome.status === 'done'
-          ? { id: item.id, text: `${updated.name} ${verb}. Réglage sauvegardé avant modification.`, tone: 'good' }
-          : outcome.status === 'simulated'
-            ? { id: item.id, text: `Simulation : ${item.name} serait ${verb}. Rien n’a changé.`, tone: 'good' }
-            : { id: item.id, text: outcome.message ?? 'Échec', tone: 'warn' },
+          ? enabled
+            ? t('{name} réactivé. Réglage sauvegardé avant modification.', { name: updated.name })
+            : t('{name} désactivé. Réglage sauvegardé avant modification.', { name: updated.name })
+          : enabled
+            ? t('Simulation : {name} serait réactivé. Rien n’a changé.', { name: item.name })
+            : t('Simulation : {name} serait désactivé. Rien n’a changé.', { name: item.name })
+      setNote(
+        outcome.status === 'done' || outcome.status === 'simulated'
+          ? { id: item.id, text, tone: 'good' }
+          : { id: item.id, text: outcome.message ?? t('Échec'), tone: 'warn' },
       )
     } catch (e) {
       setNote({ id: item.id, text: String(e), tone: 'warn' })
@@ -45,10 +51,10 @@ export function Startup() {
 
   return (
     <div className="px-16 pb-32 pt-32">
-      <h1 className="text-6xl font-bold tracking-tight text-white">Démarrage</h1>
+      <h1 className="text-6xl font-bold tracking-tight text-white">{t('Démarrage')}</h1>
       <p className="mt-3 text-xl text-white/60">
-        {active} élément{active > 1 ? 's' : ''} actif{active > 1 ? 's' : ''} sur {items.length}. Désactiver ne supprime
-        rien : vous pouvez réactiver à tout moment.
+        {plural(active, '{n} élément actif sur {total}.', '{n} éléments actifs sur {total}.', { total: items.length })}{' '}
+        {t('Désactiver ne supprime rien : vous pouvez réactiver à tout moment.')}
       </p>
 
       <div className="mt-10 flex max-w-5xl flex-col gap-10">
@@ -68,7 +74,7 @@ export function Startup() {
                         {i.name}
                         {i.scope === 'system' && (
                           <Pill tone="warn">
-                            <span className="inline-flex items-center gap-1"><Lock size={11} /> Mot de passe admin</span>
+                            <span className="inline-flex items-center gap-1"><Lock size={11} /> {t('Mot de passe admin')}</span>
                           </Pill>
                         )}
                       </div>
@@ -78,9 +84,9 @@ export function Startup() {
                       )}
                     </div>
                     <span className={`w-16 text-right text-sm ${i.enabled ? 'text-emerald-300' : 'text-white/40'}`}>
-                      {i.enabled ? 'Actif' : 'Désactivé'}
+                      {i.enabled ? t('Actif') : t('Désactivé')}
                     </span>
-                    <Toggle on={i.enabled} disabled={busy === i.id} onChange={(v) => set(i, v)} label={`${i.name} au démarrage`} />
+                    <Toggle on={i.enabled} disabled={busy === i.id} onChange={(v) => set(i, v)} label={t('{name} au démarrage', { name: i.name })} />
                   </li>
                 ))}
               </ul>
@@ -89,9 +95,7 @@ export function Startup() {
         })}
         <p className="flex items-start gap-2 text-sm text-white/40">
           <Info size={16} className="mt-0.5 shrink-0" />
-          Désactiver passe par launchctl : le fichier reste en place et une copie est gardée avant chaque
-          changement. Les services système demandent le mot de passe administrateur (fenêtre de macOS). En mode
-          simulation, rien ne change.
+          {t('Désactiver passe par launchctl : le fichier reste en place et une copie est gardée avant chaque changement. Les services système demandent le mot de passe administrateur (fenêtre de macOS). En mode simulation, rien ne change.')}
         </p>
       </div>
     </div>

@@ -4,6 +4,7 @@
 //! Les actions qui demandent les droits administrateur sont regroupées en une seule
 //! demande de mot de passe, après les autres.
 
+use crate::i18n::{tr, trf};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
@@ -53,23 +54,23 @@ fn check_kind(ctx: &Exec, a: &PlannedAction) -> Result<(), String> {
             return if target == ctx.trash_dir && !a.needs_admin {
                 Ok(())
             } else {
-                Err("seule la Corbeille de l'utilisateur peut être vidée".into())
+                Err(tr("seule la Corbeille de l'utilisateur peut être vidée").into())
             };
         }
         ActionKind::BrewUninstallCask => {
             if !a.argument.as_deref().is_some_and(valid_cask) {
-                return Err("nom de cask Homebrew invalide".into());
+                return Err(tr("nom de cask Homebrew invalide").into());
             }
             if a.needs_admin {
-                return Err("Homebrew ne doit pas être lancé en administrateur".into());
+                return Err(tr("Homebrew ne doit pas être lancé en administrateur").into());
             }
         }
         ActionKind::DisableStartup | ActionKind::EnableStartup => {
             if !a.argument.as_deref().is_some_and(valid_label) {
-                return Err("nom de service invalide".into());
+                return Err(tr("nom de service invalide").into());
             }
             if target.extension().is_none_or(|e| e != "plist") {
-                return Err("un service se règle par son fichier .plist".into());
+                return Err(tr("un service se règle par son fichier .plist").into());
             }
         }
         ActionKind::MoveToTrash => {}
@@ -116,19 +117,19 @@ pub fn execute(ctx: &Exec, plan: &ActionPlan, dry_run: bool) -> ExecutionReport 
     for (i, a) in plan.actions.iter().enumerate() {
         let target = Path::new(&a.target);
         let verdict = if let Err(e) = &journal_ok {
-            Some(refused(format!("journal indisponible : {e}")))
+            Some(refused(trf("journal indisponible : {e}", &[("e", &e)])))
         } else if let Err(why) = check_kind(ctx, a) {
             Some(refused(why))
         } else if !ctx.platform.exists(target) {
-            Some((OutcomeStatus::Failed, Some("élément introuvable".into())))
+            Some((OutcomeStatus::Failed, Some(tr("élément introuvable").into())))
         } else if dry_run {
-            Some((OutcomeStatus::Simulated, Some("simulation : rien n'a été modifié".into())))
+            Some((OutcomeStatus::Simulated, Some(tr("simulation : rien n'a été modifié").into())))
         } else {
             // Sauvegarde des réglages avant d'y toucher ; sans sauvegarde, on ne touche pas.
             let wants_backup = matches!(a.kind, ActionKind::DisableStartup | ActionKind::EnableStartup)
                 || (a.kind == ActionKind::MoveToTrash && is_plist(target));
             let saved = if wants_backup {
-                ctx.backup.save(&plan.id, target).map(Some).map_err(|e| format!("sauvegarde impossible : {e}"))
+                ctx.backup.save(&plan.id, target).map(Some).map_err(|e| trf("sauvegarde impossible : {e}", &[("e", &e)]))
             } else {
                 Ok(None)
             };
@@ -154,10 +155,10 @@ pub fn execute(ctx: &Exec, plan: &ActionPlan, dry_run: bool) -> ExecutionReport 
                                 ));
                                 None
                             }
-                            _ => Some(refused("action impossible en administrateur")),
+                            _ => Some(refused(tr("action impossible en administrateur"))),
                         }
                     } else {
-                        let done = |msg: &str| (OutcomeStatus::Done, Some(msg.to_string()));
+                        let done = |msg: &'static str| (OutcomeStatus::Done, Some(tr(msg).to_string()));
                         let r = match a.kind {
                             ActionKind::MoveToTrash => ctx.platform.move_to_trash(target).map(|_| done("placé dans la Corbeille")),
                             ActionKind::EmptyTrash => ctx.platform.empty_trash(target).map(|_| done("Corbeille vidée")),
@@ -187,9 +188,9 @@ pub fn execute(ctx: &Exec, plan: &ActionPlan, dry_run: bool) -> ExecutionReport 
             Ok(results) => {
                 for ((i, op), r) in admin.iter().zip(results) {
                     verdicts[*i] = Some(match (r, op) {
-                        (Ok(()), PrivilegedOp::MoveToTrash { .. }) => (OutcomeStatus::Done, Some("placé dans la Corbeille (administrateur)".into())),
+                        (Ok(()), PrivilegedOp::MoveToTrash { .. }) => (OutcomeStatus::Done, Some(tr("placé dans la Corbeille (administrateur)").into())),
                         (Ok(()), PrivilegedOp::SystemService { enabled, .. }) => {
-                            (OutcomeStatus::Done, Some(if *enabled { "réactivé (administrateur)" } else { "désactivé (administrateur)" }.into()))
+                            (OutcomeStatus::Done, Some(if *enabled { tr("réactivé (administrateur)") } else { tr("désactivé (administrateur)") }.into()))
                         }
                         (Err(e), _) => (OutcomeStatus::Failed, Some(e)),
                     });
@@ -206,7 +207,7 @@ pub fn execute(ctx: &Exec, plan: &ActionPlan, dry_run: bool) -> ExecutionReport 
     let mut outcomes = Vec::with_capacity(plan.actions.len());
     let (mut freed_bytes, mut planned_bytes) = (0u64, 0u64);
     for ((a, verdict), saved) in plan.actions.iter().zip(verdicts).zip(backups) {
-        let (status, mut message) = verdict.unwrap_or_else(|| (OutcomeStatus::Failed, Some("non exécuté".into())));
+        let (status, mut message) = verdict.unwrap_or_else(|| (OutcomeStatus::Failed, Some(tr("non exécuté").into())));
         let size = a.size_bytes.unwrap_or(0);
         match status {
             OutcomeStatus::Done => {
@@ -217,7 +218,7 @@ pub fn execute(ctx: &Exec, plan: &ActionPlan, dry_run: bool) -> ExecutionReport 
             _ => {}
         }
         if let Some(b) = &saved {
-            message = Some(format!("{} · sauvegarde : {}", message.unwrap_or_default(), b.display()));
+            message = Some(trf("{msg} · sauvegarde : {path}", &[("msg", &message.unwrap_or_default()), ("path", &b.display())]));
         }
         let status_str = serde_json::to_value(status).ok().and_then(|v| v.as_str().map(String::from)).unwrap_or_default();
         if journal_ok.is_ok() {

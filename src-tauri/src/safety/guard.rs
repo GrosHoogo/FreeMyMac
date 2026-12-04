@@ -1,6 +1,7 @@
 //! Garde-fou : dernier contrôle avant toute action destructrice.
 //! Il s'applique même à un plan validé par l'utilisateur. Dans le doute, il refuse.
 
+use crate::i18n::{tr, trf};
 use std::path::{Component, Path, PathBuf};
 
 use super::protected::{is_removable_apple_item, protection_for_bundle};
@@ -97,14 +98,14 @@ const HOME_EXACT: &[&str] = &[
 ];
 
 pub struct Guard {
-    subtrees: Vec<(String, String)>,
+    subtrees: Vec<(String, &'static str)>,
     exact: Vec<String>,
 }
 
 /// Normalisation lexicale : chemin absolu, sans `..`, sans `.`.
 fn lexical(path: &Path) -> Result<PathBuf, Refusal> {
     if !path.is_absolute() {
-        return Err(refuse("chemin relatif refusé"));
+        return Err(refuse(tr("chemin relatif refusé")));
     }
     let mut out = PathBuf::new();
     for c in path.components() {
@@ -112,8 +113,8 @@ fn lexical(path: &Path) -> Result<PathBuf, Refusal> {
             Component::RootDir => out.push("/"),
             Component::CurDir => {}
             Component::Normal(s) => out.push(s),
-            Component::ParentDir => return Err(refuse("chemin contenant « .. » refusé")),
-            Component::Prefix(_) => return Err(refuse("chemin invalide")),
+            Component::ParentDir => return Err(refuse(tr("chemin contenant « .. » refusé"))),
+            Component::Prefix(_) => return Err(refuse(tr("chemin invalide"))),
         }
     }
     Ok(out)
@@ -129,7 +130,7 @@ impl Guard {
     pub fn new(home: &Path, app_data_dir: &Path) -> Self {
         let mut g = Guard { subtrees: Vec::new(), exact: Vec::new() };
         for (p, why) in SYSTEM_SUBTREES {
-            g.subtrees.push((p.to_string(), why.to_string()));
+            g.subtrees.push((p.to_string(), why));
         }
         g.exact.extend(SYSTEM_EXACT.iter().map(|s| s.to_string()));
 
@@ -144,7 +145,7 @@ impl Guard {
                 g.exact.push(key(&h.join(rel)));
             }
             for (rel, why) in HOME_SUBTREES {
-                g.subtrees.push((key(&h.join(rel)), why.to_string()));
+                g.subtrees.push((key(&h.join(rel)), why));
             }
         }
         let mut data = vec![app_data_dir.to_path_buf()];
@@ -152,7 +153,7 @@ impl Guard {
             data.push(c);
         }
         for d in data {
-            g.subtrees.push((key(&d), "données de BroomMyMac (journal, sauvegardes)".into()));
+            g.subtrees.push((key(&d), "données de BroomMyMac (journal, sauvegardes)"));
         }
         g
     }
@@ -160,16 +161,16 @@ impl Guard {
     fn check_rules(&self, path: &Path) -> Result<(), Refusal> {
         let k = key(path);
         if path.components().count() < 3 {
-            return Err(refuse(format!("dossier à la racine du disque : {}", path.display())));
+            return Err(refuse(trf("dossier à la racine du disque : {path}", &[("path", &path.display())])));
         }
         for ex in &self.exact {
             if &k == ex {
-                return Err(refuse(format!("dossier essentiel : {}", path.display())));
+                return Err(refuse(trf("dossier essentiel : {path}", &[("path", &path.display())])));
             }
         }
         for (sub, why) in &self.subtrees {
             if &k == sub || k.starts_with(&format!("{sub}/")) {
-                return Err(refuse(format!("protégé ({why}) : {}", path.display())));
+                return Err(refuse(trf("protégé ({why}) : {path}", &[("why", &tr(why)), ("path", &path.display())])));
             }
         }
         // Fichiers d'Apple dans ~/Library (préférences, conteneurs…),
@@ -178,7 +179,7 @@ impl Guard {
             if let Component::Normal(s) = c {
                 let name = s.to_string_lossy();
                 if name.to_lowercase().starts_with("com.apple.") && !is_removable_apple_item(&name) {
-                    return Err(refuse(format!("élément Apple : {}", path.display())));
+                    return Err(refuse(trf("élément Apple : {path}", &[("path", &path.display())])));
                 }
             }
         }
@@ -191,11 +192,11 @@ impl Guard {
         let lex = lexical(path)?;
         self.check_rules(&lex)?;
         if lex.symlink_metadata().is_ok() {
-            let parent = lex.parent().ok_or_else(|| refuse("pas de dossier parent"))?;
-            let name = lex.file_name().ok_or_else(|| refuse("nom de fichier manquant"))?;
+            let parent = lex.parent().ok_or_else(|| refuse(tr("pas de dossier parent")))?;
+            let name = lex.file_name().ok_or_else(|| refuse(tr("nom de fichier manquant")))?;
             let resolved = parent
                 .canonicalize()
-                .map_err(|e| refuse(format!("impossible de résoudre le chemin : {e}")))?
+                .map_err(|e| refuse(trf("impossible de résoudre le chemin : {e}", &[("e", &e)])))?
                 .join(name);
             self.check_rules(&resolved)?;
         }
@@ -205,7 +206,7 @@ impl Guard {
     pub fn check_action(&self, action: &PlannedAction) -> Result<(), Refusal> {
         if let Some(id) = &action.bundle_id {
             if let Some(why) = protection_for_bundle(id) {
-                return Err(refuse(format!("application protégée ({why})")));
+                return Err(refuse(trf("application protégée ({why})", &[("why", &why)])));
             }
         }
         self.check_path(Path::new(&action.target))

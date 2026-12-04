@@ -1,5 +1,6 @@
 //! Implémentation macOS réelle. Toutes les analyses sont en lecture seule.
 
+use crate::i18n::tr;
 use std::collections::HashMap;
 use std::ffi::CString;
 use std::os::unix::ffi::OsStrExt;
@@ -136,7 +137,7 @@ impl Platform for MacPlatform {
         if out.status.success() {
             return Ok(());
         }
-        Err(PlatformError::Other(last_line(&out.stderr).unwrap_or_else(|| "échec de brew uninstall".into())))
+        Err(PlatformError::Other(last_line(&out.stderr).unwrap_or_else(|| tr("échec de brew uninstall").into())))
     }
 
     fn set_user_service_enabled(&self, plist: &Path, label: &str, enabled: bool) -> Result<(), PlatformError> {
@@ -146,7 +147,7 @@ impl Platform for MacPlatform {
             .args([if enabled { "enable" } else { "disable" }, &service])
             .output()?;
         if !out.status.success() {
-            return Err(PlatformError::Other(last_line(&out.stderr).unwrap_or_else(|| "échec de launchctl".into())));
+            return Err(PlatformError::Other(last_line(&out.stderr).unwrap_or_else(|| tr("échec de launchctl").into())));
         }
         // Applique tout de suite (sans attendre la prochaine session) ; un échec ici
         // n'annule pas le réglage, qui vaudra au prochain démarrage.
@@ -165,16 +166,17 @@ impl Platform for MacPlatform {
         }
         let script = privileged_script(ops);
         let apple = format!(
-            "do shell script \"{}\" with administrator privileges with prompt \"BroomMyMac doit modifier des éléments du système.\" without altering line endings",
-            applescript_escape(&script)
+            "do shell script \"{}\" with administrator privileges with prompt \"{}\" without altering line endings",
+            applescript_escape(&script),
+            applescript_escape(tr("BroomMyMac doit modifier des éléments du système."))
         );
         let out = std::process::Command::new("/usr/bin/osascript").args(["-e", &apple]).output()?;
         if !out.status.success() {
             let err = String::from_utf8_lossy(&out.stderr);
             return Err(PlatformError::Other(if err.contains("-128") {
-                "mot de passe administrateur refusé ou annulé".into()
+                tr("mot de passe administrateur refusé ou annulé").into()
             } else {
-                last_line(&out.stderr).unwrap_or_else(|| "échec de l'élévation".into())
+                last_line(&out.stderr).unwrap_or_else(|| tr("échec de l'élévation").into())
             }));
         }
         Ok(parse_privileged_output(&String::from_utf8_lossy(&out.stdout), ops.len()))
@@ -223,12 +225,12 @@ fn privileged_script(ops: &[PrivilegedOp]) -> String {
 }
 
 fn parse_privileged_output(out: &str, n: usize) -> Vec<Result<(), String>> {
-    let mut res: Vec<Result<(), String>> = vec![Err("aucune réponse".into()); n];
+    let mut res: Vec<Result<(), String>> = vec![Err(tr("aucune réponse").into()); n];
     for line in out.lines() {
         let mut it = line.split_whitespace();
         let (Some(status), Some(Ok(i))) = (it.next(), it.next().map(str::parse::<usize>)) else { continue };
         if i < n {
-            res[i] = if status == "ok" { Ok(()) } else { Err("échec de l'opération administrateur".into()) };
+            res[i] = if status == "ok" { Ok(()) } else { Err(tr("échec de l'opération administrateur").into()) };
         }
     }
     res

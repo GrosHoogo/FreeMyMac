@@ -5,6 +5,7 @@ import { HeroBanner } from '../components/tv/HeroBanner'
 import { formatRelative } from '../lib/format'
 import { rows, suggestions } from '../lib/insights'
 import { useApp } from '../store/app'
+import { t } from '../i18n'
 
 export function Dashboard() {
   const apps = useApp((s) => s.apps)
@@ -37,43 +38,45 @@ export function Dashboard() {
         onClean={() => go('cleanup')}
       />
 
-      <CardRow title="Probablement inutiles" subtitle="La raison est affichée sous chaque app" empty="Aucune suggestion : tout semble utilisé.">
+      <CardRow title={t('Probablement inutiles')} subtitle={t('La raison est affichée sous chaque app')} empty={t('Aucune suggestion : tout semble utilisé.')}>
         {sugg.map((s) => (
           <AppCard key={s.app.id} app={s.app} meta={s.reasons[0]} />
         ))}
       </CardRow>
 
-      <CardRow title="Les plus lourdes">
+      <CardRow title={t('Les plus lourdes')}>
         {r.heaviest.map((a) => (
           <AppCard key={a.id} app={a} meta={a.publisher ?? undefined} />
         ))}
       </CardRow>
 
       <CardRow
-        title="Jamais utilisées"
+        title={t('Jamais utilisées')}
         subtitle={
           fda
-            ? 'Aucune ouverture détectée'
-            : 'Aucune ouverture détectée · apps App Store ignorées sans l’accès complet au disque'
-        } empty="Toutes les apps ont été ouvertes au moins une fois.">
+            ? t('Aucune ouverture détectée')
+            : t('Aucune ouverture détectée · apps App Store ignorées sans l’accès complet au disque')
+        }
+        empty={t('Toutes les apps ont été ouvertes au moins une fois.')}
+      >
         {r.neverUsed.map((a) => (
-          <AppCard key={a.id} app={a} meta={`Installée ${formatRelative(a.installedAt)}`} />
+          <AppCard key={a.id} app={a} meta={t('Installée {when}', { when: formatRelative(a.installedAt) })} />
         ))}
       </CardRow>
 
-      <CardRow title="Jeux" empty="Aucun jeu Steam ou Epic détecté.">
+      <CardRow title={t('Jeux')} empty={t('Aucun jeu Steam ou Epic détecté.')}>
         {r.games.map((a) => (
           <AppCard
             key={a.id}
             app={a}
-            meta={a.lastUsedAt ? `Lancé ${formatRelative(a.lastUsedAt)}` : 'Dernière partie : inconnue'}
+            meta={a.lastUsedAt ? t('Lancé {when}', { when: formatRelative(a.lastUsedAt) }) : t('Dernière partie : inconnue')}
           />
         ))}
       </CardRow>
 
-      <CardRow title="Récemment installées" subtitle="Au cours des 12 derniers mois">
+      <CardRow title={t('Récemment installées')} subtitle={t('Au cours des 12 derniers mois')}>
         {r.recent.map((a) => (
-          <AppCard key={a.id} app={a} meta={`Installée ${formatRelative(a.installedAt)}`} />
+          <AppCard key={a.id} app={a} meta={t('Installée {when}', { when: formatRelative(a.installedAt) })} />
         ))}
       </CardRow>
     </div>

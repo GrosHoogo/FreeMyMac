@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
-import { Trash2, X } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { AccessSheet } from './components/AccessSheet'
 import { AppDetailSheet } from './components/sheets/AppDetailSheet'
@@ -9,7 +9,7 @@ import { UninstallSheet } from './components/sheets/UninstallSheet'
 import { AmbientBackground } from './components/tv/AmbientBackground'
 import { GlassNav } from './components/tv/GlassNav'
 import { TABS } from './lib/labels'
-import { Button } from './components/ui'
+import { SelectionBar } from './components/ui'
 import { useSpatialNav } from './hooks/useSpatialNav'
 import { formatBytes } from './lib/format'
 import { Apps } from './screens/Apps'
@@ -20,43 +20,29 @@ import { Journal } from './screens/Journal'
 import { Settings } from './screens/Settings'
 import { Startup } from './screens/Startup'
 import { useApp } from './store/app'
+import { plural, t } from './i18n'
 
 const SCREENS = { home: Dashboard, apps: Apps, disk: Disk, cleanup: Cleanup, startup: Startup, journal: Journal, settings: Settings }
 
-function SelectionBar() {
+function AppsSelectionBar() {
   const selection = useApp((s) => s.selection)
   const apps = useApp((s) => s.apps)
   const open = useApp((s) => s.open)
   const clear = useApp((s) => s.clearSelection)
   const size = apps.filter((a) => selection.has(a.id)).reduce((s, a) => s + (a.sizeBytes ?? 0), 0)
+  const n = selection.size
   return (
-    <AnimatePresence>
-      {selection.size > 0 && (
-        <motion.div
-          initial={{ y: 120, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 120, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className="fixed inset-x-0 bottom-8 z-40 flex justify-center"
-        >
-          <div className="flex items-center gap-4 rounded-full border border-white/10 bg-[#1b1b23]/80 py-2 pl-7 pr-2 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
-            <span className="text-[16px] text-white">
-              <b>{selection.size}</b> app{selection.size > 1 ? 's' : ''} sélectionnée{selection.size > 1 ? 's' : ''} ·{' '}
-              {formatBytes(size)}
-            </span>
-            <Button variant="ghost" icon={<X size={16} />} onClick={clear}>Vider</Button>
-            <Button
-              variant="primary"
-              icon={<Trash2 size={16} />}
-              className="rounded-full"
-              onClick={() => open({ type: 'uninstall', appIds: [...selection] })}
-            >
-              Désinstaller…
-            </Button>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <SelectionBar
+      open={n > 0}
+      summary={
+        <>
+          <b className="text-white">{plural(n, '{n} app sélectionnée', '{n} apps sélectionnées')}</b> ·{' '}
+          <b className="text-white">{formatBytes(size)}</b>
+        </>
+      }
+      onClear={clear}
+      action={{ label: t('Désinstaller…'), icon: <Trash2 size={17} />, onClick: () => open({ type: 'uninstall', appIds: [...selection] }) }}
+    />
   )
 }
 
@@ -66,9 +52,9 @@ function ScanScreen() {
   const pct = p && p.total > 0 ? Math.min(1, p.done / p.total) : null
   return (
     <div className="px-16 pt-40">
-      <p className="text-5xl font-bold tracking-tight text-white">Analyse du Mac…</p>
+      <p className="text-5xl font-bold tracking-tight text-white">{t('Analyse du Mac…')}</p>
       <p className="mt-4 h-7 text-xl text-white/60">
-        {p ? p.phase : 'Préparation'}
+        {p ? p.phase : t('Préparation')}
         {p && p.total > 0 && <span className="text-white/40"> · {p.done} / {p.total}</span>}
       </p>
       <div className="mt-6 h-2 w-full max-w-2xl overflow-hidden rounded-full bg-white/10">
@@ -80,7 +66,7 @@ function ScanScreen() {
         />
       </div>
       <p className="mt-4 h-5 max-w-2xl truncate font-mono text-xs text-white/35">{p?.current ?? ''}</p>
-      <p className="mt-10 max-w-2xl text-white/45">Lecture seule : rien n’est modifié pendant l’analyse.</p>
+      <p className="mt-10 max-w-2xl text-white/45">{t('Lecture seule : rien n’est modifié pendant l’analyse.')}</p>
     </div>
   )
 }
@@ -142,7 +128,7 @@ export default function App() {
       <GlassNav />
       <main className="min-h-screen">
         {error ? (
-          <p className="px-16 pt-40 text-xl text-red-300">Erreur : {error}</p>
+          <p className="px-16 pt-40 text-xl text-red-300">{t('Erreur : {e}', { e: error })}</p>
         ) : loading ? (
           <ScanScreen />
         ) : (
@@ -159,7 +145,7 @@ export default function App() {
           </AnimatePresence>
         )}
       </main>
-      <SelectionBar />
+      <AppsSelectionBar />
       <AnimatePresence>
         <ActiveSheet />
       </AnimatePresence>

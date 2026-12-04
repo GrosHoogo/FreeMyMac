@@ -1,6 +1,7 @@
 //! Inventaire réel des applications macOS (lecture seule).
 //! Seule écriture : le cache d'icônes dans le dossier de données de BroomMyMac.
 
+use crate::i18n::tr;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -28,7 +29,7 @@ fn progress(cb: &Progress, phase: &str, done: u32, total: u32, current: Option<&
 }
 
 pub fn scan(ctx: &Ctx, cb: &Progress) -> Vec<AppInfo> {
-    progress(cb, "Recherche des applications", 0, 0, None);
+    progress(cb, tr("Recherche des applications"), 0, 0, None);
     let mut paths = bundles::find_bundles(Path::new("/Applications"), 3);
     paths.extend(bundles::find_bundles(&ctx.home.join("Applications"), 2));
     let all: Vec<bundles::Bundle> = paths.iter().filter_map(|p| bundles::read_bundle(p)).collect();
@@ -45,7 +46,7 @@ pub fn scan(ctx: &Ctx, cb: &Progress) -> Vec<AppInfo> {
         }
     }
 
-    progress(cb, "Origine des applications", 0, 0, None);
+    progress(cb, tr("Origine des applications"), 0, 0, None);
     let brew = sources::brew_casks(&[PathBuf::from("/opt/homebrew/Caskroom"), PathBuf::from("/usr/local/Caskroom")]);
     let pkgs = sources::pkg_apps(Path::new("/var/db/receipts"));
     let spot = usage::spotlight(&apps_b.iter().map(|b| b.path.clone()).collect::<Vec<_>>());
@@ -81,7 +82,7 @@ pub fn scan(ctx: &Ctx, cb: &Progress) -> Vec<AppInfo> {
             },
         };
         let n = done.fetch_add(1, Ordering::Relaxed) + 1;
-        progress(cb, "Analyse des applications", n, total, Some(&b.name));
+        progress(cb, tr("Analyse des applications"), n, total, Some(&b.name));
         AppInfo {
             id: b.path.to_string_lossy().into_owned(),
             name: b.name.clone(),
@@ -102,7 +103,7 @@ pub fn scan(ctx: &Ctx, cb: &Progress) -> Vec<AppInfo> {
         }
     });
 
-    progress(cb, "Jeux Steam et Epic", 0, 0, None);
+    progress(cb, tr("Jeux Steam et Epic"), 0, 0, None);
     let mut games = games::steam_games(ctx.home, &shortcuts);
     games.extend(games::epic_games(ctx.home));
     for g in games {
@@ -137,7 +138,7 @@ pub fn scan(ctx: &Ctx, cb: &Progress) -> Vec<AppInfo> {
     }
 
     let apps = dedupe(apps);
-    progress(cb, "Terminé", total, total, None);
+    progress(cb, tr("Terminé"), total, total, None);
     apps
 }
 

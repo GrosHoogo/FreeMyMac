@@ -1,4 +1,6 @@
 //! Liste protégée : applications qu'on ne propose jamais de désinstaller.
+use crate::i18n::tr;
+
 
 /// Identifiant de BroomMyMac lui-même.
 pub const SELF_BUNDLE_ID: &str = "app.broommymac";
@@ -55,16 +57,16 @@ pub fn is_removable_apple_item(name: &str) -> bool {
 pub fn protection_for_bundle(bundle_id: &str) -> Option<&'static str> {
     let id = bundle_id.to_ascii_lowercase();
     if id == SELF_BUNDLE_ID {
-        return Some("BroomMyMac lui-même");
+        return Some(tr("BroomMyMac lui-même"));
     }
     if id.starts_with("com.apple.") && !APPLE_REMOVABLE.contains(&id.as_str()) {
-        return Some("Composant macOS");
+        return Some(tr("Composant macOS"));
     }
     if SECURITY_PREFIXES.iter().any(|p| id.starts_with(p)) {
-        return Some("Logiciel de sécurité");
+        return Some(tr("Logiciel de sécurité"));
     }
     if id.starts_with("org.python.") {
-        return Some("Composant de Python (runtime)");
+        return Some(tr("Composant de Python (runtime)"));
     }
     None
 }

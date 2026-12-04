@@ -10,13 +10,14 @@ import { api } from '../../lib/api'
 import { formatBytes, formatRelative } from '../../lib/format'
 import { useDisk } from '../../store/disk'
 import { EntryIcon } from './icons'
+import { plural, t } from '../../i18n'
 
 function meta(e: DiskEntry): string {
-  if (e.unreadable && e.sizeBytes === 0) return 'Verrouillé par macOS · accordez l’accès complet au disque'
+  if (e.unreadable && e.sizeBytes === 0) return t('Verrouillé par macOS · accordez l’accès complet au disque')
   const parts: string[] = []
-  if (e.kind !== 'file') parts.push(`${e.items.toLocaleString('fr-FR')} fichier${e.items > 1 ? 's' : ''}`)
-  if (e.modifiedAt) parts.push(`modifié ${formatRelative(e.modifiedAt)}`)
-  if (e.unreadable) parts.push('mesure partielle')
+  if (e.kind !== 'file') parts.push(plural(e.items, '{n} fichier', '{n} fichiers'))
+  if (e.modifiedAt) parts.push(t('modifié {when}', { when: formatRelative(e.modifiedAt) }))
+  if (e.unreadable) parts.push(t('mesure partielle'))
   return parts.join(' · ')
 }
 
@@ -70,7 +71,7 @@ function Row({ e, depth, parentSize }: { e: DiskEntry; depth: number; parentSize
         aria-checked={selected}
         aria-disabled={!selectable}
         aria-label={`Choisir ${e.name}`}
-        title={inherited ? 'Inclus avec le dossier parent choisi' : (e.protection ?? 'Choisir pour la Corbeille')}
+        title={inherited ? t('Inclus avec le dossier parent choisi') : (e.protection ?? t('Choisir pour la Corbeille'))}
         onClick={(ev) => {
           ev.stopPropagation()
           if (selectable) toggleSelect(e)
@@ -85,7 +86,7 @@ function Row({ e, depth, parentSize }: { e: DiskEntry; depth: number; parentSize
       <div className="min-w-0 flex-1">
         <div className="truncate text-[16px] font-medium text-white">{e.name}</div>
         <div className="truncate text-[12.5px] text-white/40" title={e.protection ?? undefined}>
-          {e.protection && e.kind !== 'others' ? `Protégé : ${e.protection}` : meta(e)}
+          {e.protection && e.kind !== 'others' ? t('Protégé : {reason}', { reason: e.protection }) : meta(e)}
         </div>
       </div>
       <div className="hidden h-1.5 w-44 shrink-0 overflow-hidden rounded-full bg-white/10 md:block">
@@ -124,14 +125,14 @@ export function TreeLevel({ path, depth, parentSize }: { path: string; depth: nu
   if (list === undefined || list === 'loading') {
     return (
       <div className="py-3 text-sm text-white/40" style={{ paddingLeft: 12 + depth * 26 + 32 }}>
-        Chargement…
+        {t('Chargement…')}
       </div>
     )
   }
   if (list.length === 0) {
     return (
       <div className="py-3 text-sm text-white/40" style={{ paddingLeft: 12 + depth * 26 + 32 }}>
-        Vide, ou trop petit pour être détaillé.
+        {t('Vide, ou trop petit pour être détaillé.')}
       </div>
     )
   }

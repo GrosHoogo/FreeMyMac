@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { setLangForTests } from '../i18n'
 import type { AppInfo } from '../bindings/AppInfo'
 import apps from '../mocks/apps.json'
 import { defaultQuery, filterApps, rows, suggestions } from './insights'
@@ -6,6 +7,9 @@ import { defaultQuery, filterApps, rows, suggestions } from './insights'
 const all = apps as AppInfo[]
 const now = new Date('2026-12-04T12:00:00Z')
 const byId = (id: string) => all.find((a) => a.id === id)!
+
+// Avant la collecte : certains `describe` calculent leurs données tout de suite.
+setLangForTests('fr')
 
 const base: AppInfo = {
   id: 'x', name: 'X', bundleId: 'com.x', publisher: null, version: null, path: '/Applications/X.app',

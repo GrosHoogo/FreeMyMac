@@ -12,6 +12,7 @@ import type { SimReport } from '../../types/ui'
 import { Sheet } from '../Sheet'
 import { RunResult, Running } from '../sheets/RunResult'
 import { Button, Pill } from '../ui'
+import { plural, t } from '../../i18n'
 
 type Phase = 'loading' | 'review' | 'running' | 'done' | 'error'
 
@@ -57,37 +58,37 @@ export function TrashSheet({ paths, onClose }: { paths: string[]; onClose: () =>
 
   return (
     <Sheet
-      title="Mettre à la Corbeille"
+      title={t('Mettre à la Corbeille')}
       subtitle={
-        preview ? `${preview.actions.length} élément${preview.actions.length > 1 ? 's' : ''} · ${formatBytes(preview.totalBytes)}` : undefined
+        preview ? `${plural(preview.actions.length, '{n} élément', '{n} éléments')} · ${formatBytes(preview.totalBytes)}` : undefined
       }
       onClose={onClose}
       footer={
         phase === 'review' ? (
           <>
             <div className="flex-1" />
-            <Button variant="ghost" onClick={onClose}>Annuler</Button>
+            <Button variant="ghost" onClick={onClose}>{t('Annuler')}</Button>
             <Button
               variant={dryRun ? 'primary' : 'danger'}
               icon={dryRun ? <FlaskConical size={18} /> : <Trash2 size={18} />}
-              disabled={allowed.length === 0}
+              disabled={preview === null || preview.actions.length === 0}
               onClick={run}
             >
-              {dryRun ? 'Simuler' : 'Mettre à la Corbeille'}
+              {dryRun ? t('Simuler') : t('Mettre à la Corbeille')}
             </Button>
           </>
         ) : phase === 'done' || phase === 'error' ? (
           <>
             <div className="flex-1" />
-            <Button variant="primary" onClick={onClose}>Terminé</Button>
+            <Button variant="primary" onClick={onClose}>{t('Terminé')}</Button>
           </>
         ) : null
       }
     >
-      {phase === 'loading' && <Running label="Vérification des éléments choisis…" />}
-      {phase === 'running' && <Running label={dryRun ? 'Simulation…' : 'Mise à la Corbeille…'} />}
-      {phase === 'error' && <p className="text-red-300">Erreur : {error}</p>}
-      {phase === 'done' && report && <RunResult report={report} verb="libérés" />}
+      {phase === 'loading' && <Running label={t('Vérification des éléments choisis…')} />}
+      {phase === 'running' && <Running label={dryRun ? t('Simulation…') : t('Mise à la Corbeille…')} />}
+      {phase === 'error' && <p className="text-red-300">{t('Erreur : {error}', { error })}</p>}
+      {phase === 'done' && report && <RunResult report={report} />}
       {phase === 'review' && preview && (
         <div className="space-y-5">
           <div
@@ -96,8 +97,8 @@ export function TrashSheet({ paths, onClose }: { paths: string[]; onClose: () =>
             {dryRun ? <FlaskConical size={20} className="mt-0.5 shrink-0" /> : <AlertTriangle size={20} className="mt-0.5 shrink-0" />}
             <p className="text-sm leading-relaxed">
               {dryRun
-                ? 'Mode simulation : rien ne sera déplacé. Vous verrez exactement ce qui se passerait, et tout est inscrit au journal.'
-                : 'Les éléments iront dans la Corbeille : vous pourrez les récupérer tant qu’elle n’est pas vidée.'}
+                ? t('Mode simulation : rien ne sera déplacé. Vous verrez exactement ce qui se passerait, et tout est inscrit au journal.')
+                : t('Les éléments iront dans la Corbeille : vous pourrez les récupérer tant qu’elle n’est pas vidée.')}
             </p>
           </div>
 
@@ -112,7 +113,7 @@ export function TrashSheet({ paths, onClose }: { paths: string[]; onClose: () =>
 
           {admin.length > 0 && (
             <div>
-              <p className="mb-2 text-sm font-semibold text-white/60">Mot de passe administrateur requis (géré à l’étape 4, sera ignoré)</p>
+              <p className="mb-2 text-sm font-semibold text-white/60">{t('Mot de passe administrateur requis : macOS le demandera une seule fois')}</p>
               <ul className="divide-y divide-white/5">
                 {admin.map((a) => (
                   <li key={a.id} className="flex items-center gap-4 py-2">
@@ -127,7 +128,7 @@ export function TrashSheet({ paths, onClose }: { paths: string[]; onClose: () =>
 
           {preview.refused.length > 0 && (
             <div>
-              <p className="mb-2 text-sm font-semibold text-white/60">Refusés par le garde-fou</p>
+              <p className="mb-2 text-sm font-semibold text-white/60">{t('Refusés par le garde-fou')}</p>
               <ul className="divide-y divide-white/5">
                 {preview.refused.map((r) => (
                   <li key={r.path} className="flex items-center gap-3 py-2">

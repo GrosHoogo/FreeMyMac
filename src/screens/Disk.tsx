@@ -2,16 +2,18 @@
 // de tout le Mac, dossier par dossier, du plus gros au plus petit.
 
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronRight, CircleStop, HardDrive, Lock, RefreshCw, ScanSearch, ShieldCheck, Trash2, X } from 'lucide-react'
+import { ChevronRight, CircleStop, HardDrive, Lock, RefreshCw, ScanSearch, ShieldCheck, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { DiskSummary } from '../bindings/DiskSummary'
 import { TrashSheet } from '../components/disk/TrashSheet'
 import { TreeLevel } from '../components/disk/DiskTree'
 import { CATEGORY_ICON, Tile } from '../components/disk/icons'
-import { Button } from '../components/ui'
+import { Button, SelectionBar } from '../components/ui'
 import { formatBytes, formatRelative } from '../lib/format'
 import { useApp } from '../store/app'
 import { selectionTotal, useDisk } from '../store/disk'
+import { locale, plural, t } from '../i18n'
+import { Rich } from '../i18n/Rich'
 
 function AccessBanner() {
   const fda = useApp((s) => s.status.fullDiskAccess)
@@ -21,11 +23,12 @@ function AccessBanner() {
     <div className="mt-8 flex items-center gap-6 rounded-3xl border border-amber-300/20 bg-amber-400/[0.08] p-6 backdrop-blur-xl">
       <Lock size={28} className="shrink-0 text-amber-300" />
       <div className="flex-1 text-[15px] leading-relaxed text-amber-50/80">
-        <b className="text-amber-100">Accès complet au disque non accordé.</b> Documents, Bureau, Téléchargements, iCloud
-        et les données des apps restent verrouillés : macOS ne laisse pas BroomMyMac les lire. Activez-le dans
-        Réglages Système : BroomMyMac détecte l’autorisation et lance l’analyse tout seul.
+        <Rich
+          bold="text-amber-100"
+          text={t('<b>Accès complet au disque non accordé.</b> Documents, Bureau, Téléchargements, iCloud et les données des apps restent verrouillés : macOS ne laisse pas BroomMyMac les lire. Activez-le dans Réglages Système : BroomMyMac détecte l’autorisation et lance l’analyse tout seul.')}
+        />
       </div>
-      <Button variant="primary" onClick={openAccess}>Autoriser…</Button>
+      <Button variant="primary" onClick={openAccess}>{t('Autoriser…')}</Button>
     </div>
   )
 }
@@ -38,17 +41,22 @@ function StorageBar({ summary, onPick }: { summary: DiskSummary; onPick: (path: 
       <div className="flex items-baseline justify-between">
         <span className="text-2xl font-semibold text-white">Macintosh HD</span>
         <span className="text-lg text-white/60">
-          <b className="text-white">{formatBytes(summary.usedBytes)}</b> utilisés sur {formatBytes(summary.totalBytes)} ·{' '}
-          {formatBytes(summary.totalBytes - summary.usedBytes)} libres
+          <Rich
+            text={t('<b>{used}</b> utilisés sur {total} · {free} libres', {
+              used: formatBytes(summary.usedBytes),
+              total: formatBytes(summary.totalBytes),
+              free: formatBytes(summary.totalBytes - summary.usedBytes),
+            })}
+          />
         </span>
       </div>
-      <div className="mt-5 flex h-9 w-full overflow-hidden rounded-xl bg-white/10" role="img" aria-label="Répartition de l'espace disque">
+      <div className="mt-5 flex h-9 w-full overflow-hidden rounded-xl bg-white/10" role="img" aria-label={t('Répartition de l’espace disque')}>
         {summary.categories.map((c, i) => (
           <motion.button
             key={c.id}
             type="button"
             tabIndex={-1}
-            title={`${c.label} : ${formatBytes(c.sizeBytes)}`}
+            title={t('{label} : {size}', { label: c.label, size: formatBytes(c.sizeBytes) })}
             disabled={!c.path}
             onClick={() => c.path && onPick(c.path)}
             onMouseEnter={() => setAccent(c.color)}
@@ -111,7 +119,7 @@ function Breadcrumb() {
   const parts = focus.split('/').filter(Boolean)
   const crumbs = [{ label: 'Macintosh HD', path: '/' }, ...parts.map((p, i) => ({ label: p, path: `/${parts.slice(0, i + 1).join('/')}` }))]
   return (
-    <nav aria-label="Emplacement" className="flex flex-wrap items-center gap-1 text-[15px]">
+    <nav aria-label={t('Emplacement')} className="flex flex-wrap items-center gap-1 text-[15px]">
       {crumbs.map((c, i) => (
         <span key={c.path} className="flex items-center gap-1">
           {i > 0 && <ChevronRight size={15} className="text-white/30" />}
@@ -142,11 +150,11 @@ function Explorer({ summary }: { summary: DiskSummary }) {
         <Breadcrumb />
         <span className="text-white/50">{formatBytes(focusSize)}</span>
       </div>
-      <div role="tree" aria-label="Contenu du disque">
+      <div role="tree" aria-label={t('Contenu du disque')}>
         <TreeLevel path={focus} depth={0} parentSize={focusSize} />
       </div>
       <p className="px-3 pt-3 text-xs text-white/35">
-        ↑↓ se déplacer · → déplier · ← replier · Espace choisir · Entrée ouvrir · double-clic pour entrer dans un dossier
+        {t('↑↓ se déplacer · → déplier · ← replier · Espace choisir · Entrée ouvrir · double-clic pour entrer dans un dossier')}
       </p>
     </section>
   )
@@ -159,7 +167,7 @@ function ScanProgressView() {
     <div className="mt-12 max-w-3xl">
       <p className="text-[64px] font-bold leading-none tracking-tight text-white tabular-nums">{formatBytes(p?.bytes ?? 0)}</p>
       <p className="mt-3 text-xl text-white/60">
-        mesurés dans <b className="text-white">{(p?.files ?? 0).toLocaleString('fr-FR')}</b> fichiers
+        <Rich text={t('mesurés dans <b>{n}</b> fichiers', { n: (p?.files ?? 0).toLocaleString(locale()) })} />
       </p>
       <div className="mt-6 h-2 w-full overflow-hidden rounded-full bg-white/10">
         <motion.div
@@ -170,38 +178,29 @@ function ScanProgressView() {
       </div>
       <p className="mt-4 h-5 truncate font-mono text-xs text-white/35">{p?.current ?? ''}</p>
       <div className="mt-8 flex items-center gap-4">
-        <Button icon={<CircleStop size={18} />} onClick={cancel}>Arrêter</Button>
-        <span className="text-white/45">Lecture seule : rien n’est modifié pendant l’analyse.</span>
+        <Button icon={<CircleStop size={18} />} onClick={cancel}>{t('Arrêter')}</Button>
+        <span className="text-white/45">{t('Lecture seule : rien n’est modifié pendant l’analyse.')}</span>
       </div>
     </div>
   )
 }
 
-function SelectionBar({ onTrash }: { onTrash: () => void }) {
+function DiskSelectionBar({ onTrash }: { onTrash: () => void }) {
   const selection = useDisk((s) => s.selection)
   const clear = useDisk((s) => s.clearSelection)
+  const n = selection.size
   return (
-    <AnimatePresence>
-      {selection.size > 0 && (
-        <motion.div
-          initial={{ y: 120, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 120, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className="fixed inset-x-0 bottom-8 z-40 flex justify-center"
-        >
-          <div className="flex items-center gap-4 rounded-full border border-white/10 bg-[#1b1b23]/80 py-2 pl-7 pr-2 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
-            <span className="text-[16px] text-white">
-              <b>{selection.size}</b> élément{selection.size > 1 ? 's' : ''} · {formatBytes(selectionTotal(selection))}
-            </span>
-            <Button variant="ghost" icon={<X size={16} />} onClick={clear}>Vider</Button>
-            <Button variant="primary" icon={<Trash2 size={16} />} className="rounded-full" onClick={onTrash}>
-              Mettre à la Corbeille…
-            </Button>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <SelectionBar
+      open={n > 0}
+      summary={
+        <>
+          <Rich text={plural(n, '<b>{n}</b> élément', '<b>{n}</b> éléments')} /> ·{' '}
+          <b className="text-white">{formatBytes(selectionTotal(selection))}</b>
+        </>
+      }
+      onClear={clear}
+      action={{ label: t('Mettre à la Corbeille…'), icon: <Trash2 size={17} />, onClick: onTrash }}
+    />
   )
 }
 
@@ -230,22 +229,26 @@ export function Disk() {
     <div className={`px-16 pt-32 transition-[padding] ${selection.size > 0 ? 'pb-36' : 'pb-12'}`}>
       <div className="flex items-end justify-between gap-8">
         <div>
-          <h1 className="text-6xl font-bold tracking-tight text-white">Disque</h1>
+          <h1 className="text-6xl font-bold tracking-tight text-white">{t('Disque')}</h1>
           <p className="mt-2 text-lg text-white/55">
             {summary
-              ? `${summary.files.toLocaleString('fr-FR')} fichiers analysés ${formatRelative(summary.finishedAt)} en ${Math.round(summary.durationMs / 1000)} s${
-                  summary.unreadableDirs ? ` · ${summary.unreadableDirs} dossiers non lisibles` : ''
-                }${summary.cancelled ? ' · analyse interrompue' : ''}`
-              : 'Tout ce qui prend de la place sur le Mac, du plus gros au plus petit.'}
+              ? t('{files} fichiers analysés {when} en {s} s', {
+                  files: summary.files.toLocaleString(locale()),
+                  when: formatRelative(summary.finishedAt),
+                  s: Math.round(summary.durationMs / 1000),
+                }) +
+                (summary.unreadableDirs ? ' · ' + plural(summary.unreadableDirs, '{n} dossier non lisible', '{n} dossiers non lisibles') : '') +
+                (summary.cancelled ? ' · ' + t('analyse interrompue') : '')
+              : t('Tout ce qui prend de la place sur le Mac, du plus gros au plus petit.')}
           </p>
         </div>
         {summary && !scanning && (
-          <Button icon={<RefreshCw size={16} />} onClick={scan}>Réanalyser</Button>
+          <Button icon={<RefreshCw size={16} />} onClick={scan}>{t('Réanalyser')}</Button>
         )}
       </div>
 
       <AccessBanner />
-      {error && <p className="mt-6 text-red-300">Erreur : {error}</p>}
+      {error && <p className="mt-6 text-red-300">{t('Erreur : {error}', { error })}</p>}
 
       {!ready ? null : scanning ? (
         <ScanProgressView />
@@ -255,17 +258,16 @@ export function Disk() {
             <HardDrive size={56} className="text-white" />
           </div>
           <div className="flex-1">
-            <p className="text-3xl font-semibold text-white">Analyser tout le Mac</p>
+            <p className="text-3xl font-semibold text-white">{t('Analyser tout le Mac')}</p>
             <p className="mt-2 max-w-2xl text-lg leading-relaxed text-white/60">
-              BroomMyMac mesure chaque dossier, puis vous montre où part la place. Rien n’est modifié : vous choisissez
-              ensuite quoi mettre à la Corbeille, avec un aperçu avant chaque action.
+              {t('BroomMyMac mesure chaque dossier, puis vous montre où part la place. Rien n’est modifié : vous choisissez ensuite quoi mettre à la Corbeille, avec un aperçu avant chaque action.')}
             </p>
             <p className="mt-3 flex items-center gap-2 text-sm text-white/40">
-              <ShieldCheck size={16} /> macOS, iCloud Drive, Mail et Messages restent protégés.
+              <ShieldCheck size={16} /> {t('macOS, iCloud Drive, Mail et Messages restent protégés.')}
             </p>
           </div>
           <Button variant="primary" size="lg" icon={<ScanSearch size={20} />} onClick={scan} data-autofocus>
-            Analyser le disque
+            {t('Analyser le disque')}
           </Button>
         </div>
       ) : (
@@ -278,7 +280,7 @@ export function Disk() {
         </>
       )}
 
-      {!scanning && <SelectionBar onTrash={() => setTrashing(selection.size ? [...selection.keys()] : null)} />}
+      {!scanning && <DiskSelectionBar onTrash={() => setTrashing(selection.size ? [...selection.keys()] : null)} />}
       <AnimatePresence>{trashing && <TrashSheet paths={trashing} onClose={() => setTrashing(null)} />}</AnimatePresence>
     </div>
   )

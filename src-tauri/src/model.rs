@@ -248,11 +248,18 @@ pub struct JournalEntry {
 pub struct Settings {
     /// Mode simulation : activé par défaut.
     pub dry_run: bool,
+    /// Langue de l'interface : "en" (par défaut) ou "fr".
+    #[serde(default = "default_language")]
+    pub language: String,
+}
+
+fn default_language() -> String {
+    "en".into()
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { dry_run: true }
+        Self { dry_run: true, language: default_language() }
     }
 }
 

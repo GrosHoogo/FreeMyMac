@@ -6,24 +6,25 @@ import { formatBytes, formatRelative } from '../lib/format'
 import { CATEGORY_LABEL } from '../lib/labels'
 import { defaultQuery, filterApps, type AgeFilter, type AppQuery, type SizeFilter, type SortKey } from '../lib/insights'
 import { useApp } from '../store/app'
+import { t } from '../i18n'
 
 
 const SORTS: { id: SortKey; label: string }[] = [
-  { id: 'size', label: 'Taille' },
-  { id: 'name', label: 'Nom' },
-  { id: 'lastUsed', label: 'Moins utilisées' },
-  { id: 'installed', label: 'Récentes' },
+  { id: 'size', label: t('Taille') },
+  { id: 'name', label: t('Nom') },
+  { id: 'lastUsed', label: t('Moins utilisées') },
+  { id: 'installed', label: t('Récentes') },
 ]
 const SIZES: { id: SizeFilter; label: string }[] = [
-  { id: 'all', label: 'Toutes tailles' },
+  { id: 'all', label: t('Toutes tailles') },
   { id: 'over1g', label: '> 1 Go' },
   { id: 'over10g', label: '> 10 Go' },
 ]
 const AGES: { id: AgeFilter; label: string }[] = [
-  { id: 'all', label: 'Toutes' },
-  { id: 'unused6m', label: 'Inutilisées 6 mois' },
-  { id: 'unused1y', label: 'Inutilisées 1 an' },
-  { id: 'unknown', label: 'Utilisation inconnue' },
+  { id: 'all', label: t('Toutes') },
+  { id: 'unused6m', label: t('Inutilisées 6 mois') },
+  { id: 'unused1y', label: t('Inutilisées 1 an') },
+  { id: 'unknown', label: t('Utilisation inconnue') },
 ]
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -54,14 +55,14 @@ export function Apps() {
     <div className="px-16 pb-32 pt-32">
       <div className="flex items-end justify-between gap-8">
         <div>
-          <h1 className="text-6xl font-bold tracking-tight text-white">Applications</h1>
+          <h1 className="text-6xl font-bold tracking-tight text-white">{t('Applications')}</h1>
           <p className="mt-2 text-lg text-white/55">
-            {list.length} sur {apps.length} · {formatBytes(total)}
+            {t('{shown} sur {all}', { shown: list.length, all: apps.length })} · {formatBytes(total)}
           </p>
         </div>
         <div className="flex items-center gap-3">
         <Button variant="ghost" icon={<RefreshCw size={16} />} onClick={() => useApp.getState().load(true)}>
-          Réanalyser
+          {t('Réanalyser')}
         </Button>
         <label className="flex h-12 w-[380px] items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.08] px-4 backdrop-blur-xl focus-within:ring-2 focus-within:ring-white/60">
           <Search size={18} className="text-white/50" />
@@ -69,8 +70,8 @@ export function Apps() {
             data-focusable
             value={q.search}
             onChange={(e) => set({ search: e.target.value })}
-            placeholder="Nom, éditeur ou identifiant"
-            aria-label="Rechercher une application"
+            placeholder={t('Nom, éditeur ou identifiant')}
+            aria-label={t('Rechercher une application')}
             className="w-full bg-transparent text-[16px] text-white outline-none placeholder:text-white/35"
           />
         </label>
@@ -79,20 +80,20 @@ export function Apps() {
 
       <div className="mt-8 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="w-20 text-sm text-white/40">Trier</span>
+          <span className="w-20 text-sm text-white/40">{t('Trier')}</span>
           {SORTS.map((s) => (
             <Chip key={s.id} on={q.sort === s.id} onClick={() => set({ sort: s.id })}>{s.label}</Chip>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="w-20 text-sm text-white/40">Catégorie</span>
-          <Chip on={q.category === 'all'} onClick={() => set({ category: 'all' })}>Toutes</Chip>
+          <span className="w-20 text-sm text-white/40">{t('Catégorie')}</span>
+          <Chip on={q.category === 'all'} onClick={() => set({ category: 'all' })}>{t('Toutes')}</Chip>
           {categories.map((c) => (
             <Chip key={c} on={q.category === c} onClick={() => set({ category: c })}>{CATEGORY_LABEL[c]}</Chip>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="w-20 text-sm text-white/40">Filtres</span>
+          <span className="w-20 text-sm text-white/40">{t('Filtres')}</span>
           {SIZES.map((s) => (
             <Chip key={s.id} on={q.size === s.id} onClick={() => set({ size: s.id })}>{s.label}</Chip>
           ))}
@@ -103,10 +104,10 @@ export function Apps() {
         </div>
       </div>
 
-      <p className="mt-6 text-sm text-white/35">Espace : sélectionner · Entrée : détails · flèches : se déplacer</p>
+      <p className="mt-6 text-sm text-white/35">{t('Espace : sélectionner · Entrée : détails · flèches : se déplacer')}</p>
 
       {list.length === 0 ? (
-        <p className="mt-16 text-center text-xl text-white/40">Aucune application ne correspond.</p>
+        <p className="mt-16 text-center text-xl text-white/40">{t('Aucune application ne correspond.')}</p>
       ) : (
         <div className="mt-6 grid grid-cols-[repeat(auto-fill,240px)] justify-between gap-x-5 gap-y-6">
           {list.map((a) => (
@@ -114,7 +115,7 @@ export function Apps() {
               key={a.id}
               app={a}
               size="md"
-              meta={a.lastUsedAt ? `Ouverte ${formatRelative(a.lastUsedAt)}` : 'Dernière utilisation : inconnue'}
+              meta={a.lastUsedAt ? t('Ouverte {when}', { when: formatRelative(a.lastUsedAt) }) : t('Dernière utilisation : inconnue')}
             />
           ))}
         </div>

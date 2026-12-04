@@ -1,24 +1,29 @@
 // Petits composants partagés : boutons, cases, interrupteurs, badge simulation.
 
 import { Check, FlaskConical, ShieldAlert } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { X } from 'lucide-react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { useApp } from '../store/app'
+import { t } from '../i18n'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'primary' | 'glass' | 'danger' | 'ghost'
   size?: 'md' | 'lg'
   icon?: ReactNode
+  /** Bords entièrement arrondis (barres flottantes). */
+  pill?: boolean
 }
 
-export function Button({ variant = 'glass', size = 'md', icon, className = '', children, ...rest }: ButtonProps) {
+export function Button({ variant = 'glass', size = 'md', icon, pill = false, className = '', children, ...rest }: ButtonProps) {
   const styles = {
     primary: 'bg-white text-black hover:bg-white focus-visible:ring-white/60',
     glass: 'bg-white/10 text-white hover:bg-white/20 border border-white/10 backdrop-blur-xl focus-visible:bg-white/25',
     danger: 'bg-red-500 text-white hover:bg-red-400 focus-visible:ring-red-300/60',
     ghost: 'text-white/70 hover:text-white hover:bg-white/10',
   }[variant]
-  const sizes = size === 'lg' ? 'h-14 px-8 text-lg rounded-2xl' : 'h-11 px-5 text-[15px] rounded-xl'
+  const radius = pill ? 'rounded-full' : size === 'lg' ? 'rounded-2xl' : 'rounded-xl'
+  const sizes = `${size === 'lg' ? 'h-14 px-8 text-lg' : 'h-11 px-5 text-[15px]'} ${radius}`
   return (
     <button
       type="button"
@@ -81,7 +86,7 @@ export function DryRunBadge() {
     </span>
   ) : (
     <span className="flex items-center gap-1.5 rounded-full bg-red-400/20 px-3 py-1.5 text-[13px] font-semibold text-red-300">
-      <ShieldAlert size={14} /> Actions réelles
+      <ShieldAlert size={14} /> {t('Actions réelles')}
     </span>
   )
 }
@@ -94,4 +99,48 @@ export function Pill({ children, tone = 'neutral' }: { children: ReactNode; tone
     bad: 'bg-red-400/15 text-red-300',
   }[tone]
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${t}`}>{children}</span>
+}
+
+/** Barre flottante en bas de l'écran pour agir sur une sélection. */
+export function SelectionBar({
+  open,
+  summary,
+  onClear,
+  action,
+}: {
+  open: boolean
+  summary: ReactNode
+  onClear: () => void
+  action: { label: string; icon: ReactNode; onClick: () => void }
+}) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ y: 120, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 120, opacity: 0 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+          className="pointer-events-none fixed inset-x-0 bottom-8 z-40 flex justify-center"
+        >
+          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/10 bg-[#1b1b23]/85 p-2 pl-6 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
+            <span className="mr-2 whitespace-nowrap text-[16px] tabular-nums text-white/80">{summary}</span>
+            <button
+              type="button"
+              data-focusable
+              onClick={onClear}
+              title={t('Tout désélectionner')}
+              aria-label={t('Tout désélectionner')}
+              className="grid size-11 shrink-0 place-items-center rounded-full text-white/60 outline-none transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-4 focus-visible:ring-white/40"
+            >
+              <X size={18} />
+            </button>
+            <Button variant="primary" pill icon={action.icon} onClick={action.onClick}>
+              {action.label}
+            </Button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
 }

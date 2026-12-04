@@ -10,6 +10,8 @@ import { api } from '../lib/api'
 import { useApp } from '../store/app'
 import { Sheet } from './Sheet'
 import { Button } from './ui'
+import { t } from '../i18n'
+import { Rich } from '../i18n/Rich'
 
 type Phase = 'intro' | 'waiting' | 'granted'
 
@@ -70,12 +72,12 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     if (phase !== 'granted') return
-    const t = setTimeout(() => {
+    const done = setTimeout(() => {
       setAutoScan(false)
       onClose()
       useApp.getState().afterAccessGranted()
     }, 1400)
-    return () => clearTimeout(t)
+    return () => clearTimeout(done)
   }, [phase, onClose])
 
   const openSettings = () => {
@@ -87,8 +89,8 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet
-      title={phase === 'granted' ? 'Accès accordé' : 'Laissez BroomMyMac voir tout le Mac'}
-      subtitle={phase === 'granted' ? 'L’analyse complète démarre.' : 'Une seule autorisation, à donner une fois.'}
+      title={phase === 'granted' ? t('Accès accordé') : t('Laissez BroomMyMac voir tout le Mac')}
+      subtitle={phase === 'granted' ? t('L’analyse complète démarre.') : t('Une seule autorisation, à donner une fois.')}
       onClose={onClose}
       width="max-w-2xl"
       footer={
@@ -102,22 +104,22 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
                 onClose()
               }}
             >
-              Ne plus demander
+              {t('Ne plus demander')}
             </button>
             <div className="flex-1" />
-            <Button variant="ghost" onClick={onClose}>Plus tard</Button>
+            <Button variant="ghost" onClick={onClose}>{t('Plus tard')}</Button>
             <Button variant="primary" icon={<Settings2 size={18} />} onClick={openSettings} data-autofocus>
-              Ouvrir les Réglages
+              {t('Ouvrir les Réglages')}
             </Button>
           </>
         ) : phase === 'waiting' ? (
           <>
             <Button variant="ghost" icon={<FolderOpen size={16} />} onClick={() => api.revealSelf()}>
-              Absent de la liste ?
+              {t('Absent de la liste ?')}
             </Button>
             <div className="flex-1" />
-            <Button variant="ghost" onClick={onClose}>Fermer</Button>
-            <Button onClick={() => api.openFullDiskAccessSettings()}>Rouvrir les Réglages</Button>
+            <Button variant="ghost" onClick={onClose}>{t('Fermer')}</Button>
+            <Button onClick={() => api.openFullDiskAccessSettings()}>{t('Rouvrir les Réglages')}</Button>
           </>
         ) : null
       }
@@ -127,26 +129,24 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
           <motion.div initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16 }}>
             <CheckCircle2 size={88} className="text-emerald-300" />
           </motion.div>
-          <p className="mt-6 text-lg text-white/70">Documents, Téléchargements, Bureau et données des apps sont maintenant visibles.</p>
+          <p className="mt-6 text-lg text-white/70">{t('Documents, Téléchargements, Bureau et données des apps sont maintenant visibles.')}</p>
         </div>
       ) : (
         <div className="space-y-6">
           {phase === 'intro' && (
             <p className="text-[16px] leading-relaxed text-white/65">
-              Sans cet accès, macOS cache à BroomMyMac vos Documents, le Bureau, les Téléchargements et les données des
-              apps : près de la moitié du disque reste invisible. BroomMyMac ne fait que lire ; rien n’est supprimé sans
-              votre accord.
+              {t('Sans cet accès, macOS cache à BroomMyMac vos Documents, le Bureau, les Téléchargements et les données des apps : près de la moitié du disque reste invisible. BroomMyMac ne fait que lire ; rien n’est supprimé sans votre accord.')}
             </p>
           )}
           <ol className="space-y-4">
             <Step n={1} active={phase === 'intro'} done={phase === 'waiting'}>
-              Cliquez sur <b className="text-white">Ouvrir les Réglages</b> : la bonne page s’ouvre directement.
+              <Rich text={t('Cliquez sur <b>Ouvrir les Réglages</b> : la bonne page s’ouvre directement.')} />
             </Step>
             <Step n={2} active={phase === 'waiting'} done={false}>
-              Activez <b className="text-white">BroomMyMac</b> dans la liste (mot de passe ou Touch ID demandé par macOS).
+              <Rich text={t('Activez <b>BroomMyMac</b> dans la liste (mot de passe ou Touch ID demandé par macOS).')} />
             </Step>
             <Step n={3} active={phase === 'waiting'} done={false}>
-              Si macOS propose <b className="text-white">Quitter et rouvrir</b>, acceptez : l’analyse reprendra toute seule.
+              <Rich text={t('Si macOS propose <b>Quitter et rouvrir</b>, acceptez : l’analyse reprendra toute seule.')} />
             </Step>
           </ol>
           <SettingsRowPreview highlight={phase === 'waiting'} />
@@ -157,17 +157,16 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
                 animate={{ rotate: 360 }}
                 transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }}
               />
-              En attente de votre autorisation… BroomMyMac la détectera tout seul.
+              {t('En attente de votre autorisation… BroomMyMac la détectera tout seul.')}
             </div>
           ) : (
             <p className="flex items-start gap-2 text-sm text-white/40">
               <Lock size={15} className="mt-0.5 shrink-0" />
-              macOS n’autorise aucune app à s’accorder cet accès elle-même : ce clic vous revient, et vous pouvez le retirer à
-              tout moment.
+              {t('macOS n’autorise aucune app à s’accorder cet accès elle-même : ce clic vous revient, et vous pouvez le retirer à tout moment.')}
             </p>
           )}
           <p className="flex items-center gap-2 text-sm text-white/40">
-            <ShieldCheck size={15} /> 100 % local · aucune donnée ne quitte le Mac
+            <ShieldCheck size={15} /> {t('100 % local · aucune donnée ne quitte le Mac')}
           </p>
         </div>
       )}

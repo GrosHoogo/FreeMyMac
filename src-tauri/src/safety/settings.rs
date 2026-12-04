@@ -7,8 +7,8 @@ use std::path::Path;
 
 use crate::model::Settings;
 
-/// Phrase à taper pour désactiver le mode simulation.
-pub const DISABLE_DRY_RUN_PHRASE: &str = "JE COMPRENDS";
+/// Phrase à taper pour désactiver le mode simulation (anglais ou français).
+pub const DISABLE_DRY_RUN_PHRASES: [&str; 2] = ["I UNDERSTAND", "JE COMPRENDS"];
 
 pub fn load(path: &Path) -> Settings {
     fs::read_to_string(path)
@@ -32,10 +32,11 @@ pub fn validate_dry_run_change(enable: bool, confirmation: Option<&str>) -> Resu
         return Ok(()); // Réactiver la simulation est toujours permis.
     }
     match confirmation {
-        Some(c) if c.trim() == DISABLE_DRY_RUN_PHRASE => Ok(()),
-        _ => Err(format!(
-            "Pour désactiver la simulation, tapez « {DISABLE_DRY_RUN_PHRASE} »."
-        )),
+        Some(c) if DISABLE_DRY_RUN_PHRASES.contains(&c.trim()) => Ok(()),
+        _ => {
+            let phrase = DISABLE_DRY_RUN_PHRASES[usize::from(crate::i18n::is_french())];
+            Err(crate::i18n::trf("Pour désactiver la simulation, tapez « {phrase} ».", &[("phrase", &phrase)]))
+        }
     }
 }
 
@@ -55,7 +56,8 @@ mod tests {
     fn save_and_reload() {
         let tmp = tempfile::tempdir().unwrap();
         let p = tmp.path().join("settings.json");
-        save(&p, &Settings { dry_run: false }).unwrap();
+        save(&p, &Settings { dry_run: false, language: "fr".into() }).unwrap();
+        assert_eq!(load(&p).language, "fr");
         assert!(!load(&p).dry_run);
     }
 
@@ -65,5 +67,14 @@ mod tests {
         assert!(validate_dry_run_change(false, None).is_err());
         assert!(validate_dry_run_change(false, Some("oui")).is_err());
         assert!(validate_dry_run_change(false, Some("JE COMPRENDS")).is_ok());
+        assert!(validate_dry_run_change(false, Some("I UNDERSTAND")).is_ok());
+    }
+
+    #[test]
+    fn old_settings_default_to_english() {
+        let tmp = tempfile::tempdir().unwrap();
+        let p = tmp.path().join("old.json");
+        fs::write(&p, r#"{"dryRun":false}"#).unwrap();
+        assert_eq!(load(&p).language, "en");
     }
 }

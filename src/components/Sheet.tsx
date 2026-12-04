@@ -4,6 +4,7 @@
 import { motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { t } from '../i18n'
 
 type Props = {
   title: string
@@ -63,7 +64,7 @@ export function Sheet({ title, subtitle, onClose, children, footer, width = 'max
           </div>
           <button
             type="button"
-            aria-label="Fermer"
+            aria-label={t('Fermer')}
             onClick={onClose}
             className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-white/70 outline-none hover:bg-white/20 focus-visible:ring-4 focus-visible:ring-white/40"
           >

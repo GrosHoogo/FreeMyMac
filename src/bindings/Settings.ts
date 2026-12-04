@@ -4,4 +4,8 @@ export type Settings = {
 /**
  * Mode simulation : activé par défaut.
  */
-dryRun: boolean, };
+dryRun: boolean, 
+/**
+ * Langue de l'interface : "en" (par défaut) ou "fr".
+ */
+language: string, };

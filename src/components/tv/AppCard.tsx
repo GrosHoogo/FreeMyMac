@@ -5,6 +5,7 @@ import { formatBytes } from '../../lib/format'
 import { useApp } from '../../store/app'
 import { AppIcon } from './AppIcon'
 import { FocusCard } from './FocusCard'
+import { t } from '../../i18n'
 
 type Props = {
   app: AppInfo
@@ -45,7 +46,7 @@ export function AppCard({ app, meta, size = 'lg' }: Props) {
       </div>
       <div className="absolute right-3 top-3 rounded-full bg-black/40 px-2.5 py-1 text-xs font-semibold text-white/90 backdrop-blur-md">
         {formatBytes(app.sizeBytes)}
-        {app.sizeIsEstimate && <span className="text-white/50"> · estimée</span>}
+        {app.sizeIsEstimate && <span className="text-white/50"> · {t('estimée')}</span>}
       </div>
       {app.protection && (
         <div className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-xs text-white/80 backdrop-blur-md">

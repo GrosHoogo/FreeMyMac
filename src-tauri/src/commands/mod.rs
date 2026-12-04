@@ -80,6 +80,28 @@ pub fn set_dry_run(state: State<'_, AppState>, enabled: bool, confirmation: Opti
     Ok(s.clone())
 }
 
+/// Change la langue des textes produits par le backend. Les résultats déjà en
+/// mémoire sont refaits pour suivre la nouvelle langue.
+#[tauri::command]
+pub fn set_language(state: State<'_, AppState>, language: String) -> CmdResult<Settings> {
+    if language != "en" && language != "fr" {
+        return Err(format!("unsupported language: {language}"));
+    }
+    crate::i18n::set_language(&language);
+    let s = {
+        let mut s = state.settings.lock().unwrap();
+        if s.language == language {
+            return Ok(s.clone());
+        }
+        s.language = language;
+        settings::save(&state.settings_path, &s).map_err(|e| e.to_string())?;
+        s.clone()
+    };
+    *state.apps_cache.lock().unwrap() = None;
+    disk::relocalize(&state);
+    Ok(s)
+}
+
 /// Inventaire des apps. Gardé en mémoire ; `refresh` relance l'analyse.
 #[tauri::command]
 pub async fn list_apps(app: AppHandle, refresh: Option<bool>) -> CmdResult<Vec<AppInfo>> {
@@ -170,13 +192,13 @@ pub fn read_journal(state: State<'_, AppState>, limit: Option<usize>) -> CmdResu
 /// Renvoie un plan préparé par le backend pour l'afficher avant confirmation.
 #[tauri::command]
 pub fn get_plan(state: State<'_, AppState>, plan_id: String) -> CmdResult<ActionPlan> {
-    state.plans.lock().unwrap().get(&plan_id).cloned().ok_or_else(|| "plan introuvable ou déjà exécuté".into())
+    state.plans.lock().unwrap().get(&plan_id).cloned().ok_or_else(|| crate::i18n::tr("plan introuvable ou déjà exécuté").into())
 }
 
 /// Exécute un plan préparé par le backend. Le frontend ne peut pas fabriquer
 /// de plan : il ne transmet qu'un identifiant. Un plan ne s'exécute qu'une fois.
 #[tauri::command]
 pub fn execute_plan(state: State<'_, AppState>, plan_id: String) -> CmdResult<ExecutionReport> {
-    let plan = state.plans.lock().unwrap().remove(&plan_id).ok_or("plan introuvable ou déjà exécuté")?;
+    let plan = state.plans.lock().unwrap().remove(&plan_id).ok_or(crate::i18n::tr("plan introuvable ou déjà exécuté"))?;
     Ok(run_plan(&state, &plan))
 }

@@ -4,6 +4,8 @@ import { shade } from '../lib/color'
 import { formatBytes } from '../lib/format'
 import { useApp } from '../store/app'
 import type { CleanupCategory } from '../types/ui'
+import { t } from '../i18n'
+import { Rich } from '../i18n/Rich'
 
 const ICONS: Record<CleanupCategory['icon'], typeof Archive> = {
   caches: Database,
@@ -28,18 +30,18 @@ export function Cleanup() {
 
   return (
     <div className="px-16 pb-32 pt-32">
-      <h1 className="text-6xl font-bold tracking-tight text-white">Nettoyage</h1>
+      <h1 className="text-6xl font-bold tracking-tight text-white">{t('Nettoyage')}</h1>
       <p className="mt-3 max-w-3xl text-xl text-white/60">
-        <b className="text-white">{formatBytes(safe)}</b> peuvent être libérés sans risque. Ouvrez une catégorie pour
-        voir chaque fichier avant de valider. Les gros fichiers et la Corbeille ne sont jamais cochés d’office.
+        <Rich
+          text={t('<b>{size}</b> peuvent être libérés sans risque. Ouvrez une catégorie pour voir chaque fichier avant de valider. Les gros fichiers et la Corbeille ne sont jamais cochés d’office.', { size: formatBytes(safe) })}
+        />
       </p>
 
-      {loading && <p className="mt-10 text-lg text-white/50">Analyse des caches, journaux et téléchargements…</p>}
-      {!loading && cats.length === 0 && <p className="mt-10 text-lg text-white/50">Rien à nettoyer pour l’instant.</p>}
+      {loading && <p className="mt-10 text-lg text-white/50">{t('Analyse des caches, journaux et téléchargements…')}</p>}
+      {!loading && cats.length === 0 && <p className="mt-10 text-lg text-white/50">{t('Rien à nettoyer pour l’instant.')}</p>}
       {!loading && !fda && (
         <p className="mt-4 max-w-3xl text-sm text-white/40">
-          La Corbeille, le Bureau, les Documents et les sauvegardes iPhone ne sont analysés qu’avec l’accès complet
-          au disque (voir Réglages).
+          {t('La Corbeille, le Bureau, les Documents et les sauvegardes iPhone ne sont analysés qu’avec l’accès complet au disque (voir Réglages).')}
         </p>
       )}
 

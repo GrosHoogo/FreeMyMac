@@ -6,6 +6,7 @@ import { useApp } from '../../store/app'
 import { Sheet } from '../Sheet'
 import { AppIcon } from '../tv/AppIcon'
 import { Button, Checkbox } from '../ui'
+import { plural, t } from '../../i18n'
 
 /** Revue des suggestions : rien n'est coché d'office, c'est à vous de choisir. */
 export function SuggestionsSheet() {
@@ -26,14 +27,14 @@ export function SuggestionsSheet() {
 
   return (
     <Sheet
-      title="Applications probablement inutiles"
-      subtitle="Cochez celles que vous voulez désinstaller. Vous verrez le détail avant toute action."
+      title={t('Applications probablement inutiles')}
+      subtitle={t('Cochez celles que vous voulez désinstaller. Vous verrez le détail avant toute action.')}
       onClose={close}
       footer={
         <>
-          <Button variant="ghost" onClick={() => setPicked(new Set(list.map((s) => s.app.id)))}>Tout cocher</Button>
+          <Button variant="ghost" onClick={() => setPicked(new Set(list.map((s) => s.app.id)))}>{t('Tout cocher')}</Button>
           <div className="flex-1 text-right text-white/60">
-            {picked.size} app{picked.size > 1 ? 's' : ''} · <b className="text-white">{formatBytes(total)}</b>
+            {plural(picked.size, '{n} app', '{n} apps')} · <b className="text-white">{formatBytes(total)}</b>
           </div>
           <Button
             variant="primary"
@@ -41,7 +42,7 @@ export function SuggestionsSheet() {
             disabled={picked.size === 0}
             onClick={() => open({ type: 'uninstall', appIds: [...picked] })}
           >
-            Continuer
+            {t('Continuer')}
           </Button>
         </>
       }
@@ -58,7 +59,7 @@ export function SuggestionsSheet() {
             <div className="font-semibold text-white/80">{formatBytes(s.app.sizeBytes)}</div>
           </li>
         ))}
-        {list.length === 0 && <p className="py-10 text-center text-white/50">Aucune suggestion pour le moment.</p>}
+        {list.length === 0 && <p className="py-10 text-center text-white/50">{t('Aucune suggestion pour le moment.')}</p>}
       </ul>
     </Sheet>
   )

@@ -4,6 +4,7 @@
 
 import type { AppInfo } from '../bindings/AppInfo'
 import { formatBytes, formatRelative } from './format'
+import { lang, t } from '../i18n'
 
 const DAY = 86_400_000
 
@@ -43,16 +44,17 @@ export function suggestions(apps: AppInfo[], now = new Date(), fullDiskAccess = 
     let score = 0
 
     if (unused != null && unused > 180 && size >= 300e6) {
-      const verb = app.category === 'games' ? 'Pas lancé' : 'Pas ouverte'
-      reasons.push(`${verb} depuis ${formatRelative(app.lastUsedAt, now).replace('il y a ', '')}`)
+      const rel = formatRelative(app.lastUsedAt, now)
+      const d = lang() === 'fr' ? rel.replace('il y a ', '') : rel
+      reasons.push(app.category === 'games' ? t('Pas lancé depuis {d}', { d }) : t('Pas ouverte depuis {d}', { d }))
       score += unused / 30
     } else if (unknownUsageIsMeaningful(app, fullDiskAccess) && installed != null && installed > 90) {
-      reasons.push(`Aucune ouverture enregistrée depuis son installation, ${formatRelative(app.installedAt, now)}`)
+      reasons.push(t('Aucune ouverture enregistrée depuis son installation, {when}', { when: formatRelative(app.installedAt, now) }))
       score += installed / 45
     }
     if (reasons.length === 0) continue
 
-    if (size >= GB) reasons.push(`Occupe ${formatBytes(size)}`)
+    if (size >= GB) reasons.push(t('Occupe {size}', { size: formatBytes(size) }))
     score *= 1 + Math.log10(1 + size / 100e6)
     out.push({ app, reasons, score })
   }

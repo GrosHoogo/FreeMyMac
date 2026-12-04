@@ -2,6 +2,7 @@
 //! de ses propres analyses ; le frontend ne transmet que des identifiants, et ne
 //! peut que retirer des éléments d'un plan, jamais en ajouter.
 
+use crate::i18n::{tr, trf};
 use std::path::Path;
 
 use tauri::AppHandle;
@@ -35,7 +36,7 @@ pub fn method_for(app: &AppInfo, cask: Option<String>) -> UninstallMethod {
             None => UninstallMethod::Trash,
         },
         _ if app.publisher.as_deref() == Some("Adobe") && app.source == AppSource::Pkg => {
-            UninstallMethod::Vendor { label: "Désinstalleur Adobe Creative Cloud".into() }
+            UninstallMethod::Vendor { label: tr("Désinstalleur Adobe Creative Cloud").into() }
         }
         _ => UninstallMethod::Trash,
     }
@@ -96,7 +97,7 @@ pub fn uninstall_actions(preview: &UninstallPreview, leftover_ids: &[String]) ->
                     action_id: uuid::Uuid::new_v4().to_string(),
                     target: app.path.clone(),
                     status: OutcomeStatus::Refused,
-                    message: Some(format!("à désinstaller avec {label}")),
+                    message: Some(trf("à désinstaller avec {label}", &[("label", label)])),
                 });
                 None
             }
@@ -117,7 +118,7 @@ pub fn uninstall_actions(preview: &UninstallPreview, leftover_ids: &[String]) ->
 #[tauri::command]
 pub async fn execute_uninstall(app: AppHandle, plan_id: String, leftover_ids: Vec<String>) -> CmdResult<ExecutionReport> {
     blocking(&app, move |_, st| {
-        let preview = st.uninstalls.lock().unwrap().remove(&plan_id).ok_or("plan introuvable ou déjà exécuté")?;
+        let preview = st.uninstalls.lock().unwrap().remove(&plan_id).ok_or(tr("plan introuvable ou déjà exécuté"))?;
         let (actions, manual) = uninstall_actions(&preview, &leftover_ids);
         let names: Vec<&str> = preview.targets.iter().map(|t| t.app.name.as_str()).collect();
         let plan = ActionPlan::new(format!("Désinstallation : {}", names.join(", ")), actions);
@@ -149,7 +150,7 @@ pub async fn execute_cleanup(app: AppHandle, item_ids: Vec<String>) -> CmdResult
             }
         }
         if actions.is_empty() {
-            return Err("aucun élément de la dernière analyse : relancez-la".to_string());
+            return Err(tr("aucun élément de la dernière analyse : relancez-la").to_string());
         }
         let report = run_plan(st, &ActionPlan::new("Nettoyage", actions));
         // Ce qui est parti disparaît de la liste.
@@ -175,7 +176,7 @@ pub async fn set_startup_enabled(app: AppHandle, id: String, enabled: bool) -> C
     blocking(&app, move |_, st| {
         let installed = st.apps_cache.lock().unwrap().clone().unwrap_or_default();
         let items = st.platform.list_startup(&installed);
-        let item = items.into_iter().find(|i| i.id == id).ok_or("élément introuvable")?;
+        let item = items.into_iter().find(|i| i.id == id).ok_or(tr("élément introuvable"))?;
         let path = Path::new(&item.path);
         let mut a = action(
             if enabled { ActionKind::EnableStartup } else { ActionKind::DisableStartup },
@@ -186,7 +187,7 @@ pub async fn set_startup_enabled(app: AppHandle, id: String, enabled: bool) -> C
         );
         a.argument = launchd_label(path);
         let report = run_plan(st, &ActionPlan::new(format!("Démarrage : {}", item.name), vec![a]));
-        let outcome = report.outcomes.into_iter().next().ok_or("aucun résultat")?;
+        let outcome = report.outcomes.into_iter().next().ok_or(tr("aucun résultat"))?;
         // L'état affiché est celui que macOS rapporte maintenant.
         let item = st.platform.list_startup(&installed).into_iter().find(|i| i.id == id).unwrap_or(item);
         Ok(StartupChange { item, outcome })
