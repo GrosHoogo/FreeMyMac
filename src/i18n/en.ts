@@ -327,6 +327,7 @@ const en: Record<string, string> = {
   "FreeMyMac ne verra plus vos Documents, le Bureau, les Téléchargements ni les données des apps. Rien n’est supprimé.": "FreeMyMac will no longer see your Documents, Desktop, Downloads or app data. Nothing is deleted.",
   "Retirer l’accès": "Remove access",
   "Retirer l’accès…": "Remove access…",
+  "Mode développement : FreeMyMac tourne hors de son app (<b>npm run tauri dev</b>). macOS applique alors l’autorisation du terminal qui l’a lancé, pas celle de FreeMyMac. Ouvrez <b>FreeMyMac.app</b>, ou donnez l’accès complet au disque à votre terminal.": "Development mode: FreeMyMac is running outside its app (<b>npm run tauri dev</b>). macOS then applies the permission of the terminal that launched it, not FreeMyMac’s. Open <b>FreeMyMac.app</b>, or give your terminal Full Disk Access.",
   // --- Demo data ---
   "Conteneur sandbox créé par macOS pour cette app": "Sandbox container macOS created for this app",
   "Service de mise à jour lancé à l'ouverture de session": "Update service started at login",

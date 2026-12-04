@@ -67,6 +67,8 @@ pub fn backend_info(state: State<'_, AppState>) -> BackendInfo {
         platform: state.platform.name().into(),
         version: env!("CARGO_PKG_VERSION").into(),
         data_dir: state.data_dir.to_string_lossy().into(),
+        bundled: std::env::current_exe()
+            .is_ok_and(|exe| exe.ancestors().any(|p| p.extension().is_some_and(|e| e == "app"))),
     }
 }
 

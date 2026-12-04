@@ -274,6 +274,9 @@ pub struct BackendInfo {
     pub platform: String,
     pub version: String,
     pub data_dir: String,
+    /// Faux quand le programme tourne hors de `FreeMyMac.app` (`npm run tauri dev`) :
+    /// macOS rattache alors ses autorisations au terminal qui l'a lancé, pas à l'app.
+    pub bundled: bool,
 }
 
 /// Progression d'une analyse, envoyée au frontend par l'événement `scan-progress`.

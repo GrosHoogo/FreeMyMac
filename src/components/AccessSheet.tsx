@@ -3,7 +3,7 @@
 // macOS interdit à une app de s'accorder cet accès : le dernier clic reste à l'utilisateur.
 
 import { motion } from 'framer-motion'
-import { CheckCircle2, FolderOpen, HardDrive, Lock, Settings2, ShieldCheck } from 'lucide-react'
+import { CheckCircle2, FolderOpen, HardDrive, Lock, Settings2, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { setAutoScan, setPromptMode } from '../lib/access'
 import { api } from '../lib/api'
@@ -56,6 +56,12 @@ function Step({ n, active, done, children }: { n: number; active: boolean; done:
 
 export function AccessSheet({ onClose }: { onClose: () => void }) {
   const [phase, setPhase] = useState<Phase>('intro')
+  // Lancé par `npm run tauri dev`, le programme n'est pas FreeMyMac.app : l'interrupteur
+  // « FreeMyMac » des Réglages ne le concerne pas, macOS suit le terminal qui l'a lancé.
+  const [bundled, setBundled] = useState(true)
+  useEffect(() => {
+    api.backendInfo().then((i) => setBundled(i.bundled)).catch(() => {})
+  }, [])
 
   // Surveillance : dès que macOS accorde l'accès, on enchaîne.
   useEffect(() => {
@@ -150,6 +156,15 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
             </Step>
           </ol>
           <SettingsRowPreview highlight={phase === 'waiting'} />
+          {!bundled && (
+            <p role="alert" className="flex items-start gap-2 rounded-2xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm leading-relaxed text-amber-100">
+              <TriangleAlert size={16} className="mt-0.5 shrink-0" />
+              <Rich
+                bold="text-white"
+                text={t('Mode développement : FreeMyMac tourne hors de son app (<b>npm run tauri dev</b>). macOS applique alors l’autorisation du terminal qui l’a lancé, pas celle de FreeMyMac. Ouvrez <b>FreeMyMac.app</b>, ou donnez l’accès complet au disque à votre terminal.')}
+              />
+            </p>
+          )}
           {phase === 'waiting' ? (
             <div className="flex items-center gap-3 text-white/60">
               <motion.span
