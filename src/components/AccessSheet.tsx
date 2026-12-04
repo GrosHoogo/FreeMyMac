@@ -88,7 +88,7 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
   }, [phase, onClose])
 
   const openSettings = () => {
-    // Si macOS rouvre l'app (« Quitter et rouvrir »), l'analyse repartira au lancement.
+    // Si l'app est quittée puis rouverte à la main, l'analyse repartira au lancement.
     setAutoScan(true)
     api.openFullDiskAccessSettings()
     setPhase('waiting')
@@ -153,7 +153,7 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
               <Rich text={t('Activez <b>FreeMyMac</b> dans la liste (mot de passe ou Touch ID demandé par macOS).')} />
             </Step>
             <Step n={3} active={phase === 'waiting'} done={false}>
-              <Rich text={t('Si macOS propose <b>Quitter et rouvrir</b>, acceptez : l’analyse reprendra toute seule.')} />
+              <Rich text={t('Si macOS propose <b>Quitter et rouvrir</b>, choisissez <b>Plus tard</b> : FreeMyMac détecte l’accès sans redémarrer.')} />
             </Step>
           </ol>
           <SettingsRowPreview highlight={phase === 'waiting'} />

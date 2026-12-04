@@ -229,7 +229,7 @@ const en: Record<string, string> = {
   "Sans cet accès, macOS cache à FreeMyMac vos Documents, le Bureau, les Téléchargements et les données des apps : près de la moitié du disque reste invisible. FreeMyMac ne fait que lire ; rien n’est supprimé sans votre accord.": "Without this access, macOS hides your Documents, Desktop, Downloads and app data from FreeMyMac: almost half the disk stays invisible. FreeMyMac only reads; nothing is deleted without your approval.",
   "Cliquez sur <b>Ouvrir les Réglages</b> : la bonne page s’ouvre directement.": "Click <b>Open Settings</b>: the right page opens directly.",
   "Activez <b>FreeMyMac</b> dans la liste (mot de passe ou Touch ID demandé par macOS).": "Turn on <b>FreeMyMac</b> in the list (macOS asks for your password or Touch ID).",
-  "Si macOS propose <b>Quitter et rouvrir</b>, acceptez : l’analyse reprendra toute seule.": "If macOS offers <b>Quit & Reopen</b>, accept: the scan resumes on its own.",
+  "Si macOS propose <b>Quitter et rouvrir</b>, choisissez <b>Plus tard</b> : FreeMyMac détecte l’accès sans redémarrer.": "If macOS offers <b>Quit & Reopen</b>, choose <b>Later</b>: FreeMyMac detects access without restarting.",
   "En attente de votre autorisation… FreeMyMac la détectera tout seul.": "Waiting for your permission… FreeMyMac will notice it on its own.",
   "macOS n’autorise aucune app à s’accorder cet accès elle-même : ce clic vous revient, et vous pouvez le retirer à tout moment.": "macOS doesn’t let any app grant itself this access: that click is yours, and you can revoke it at any time.",
   "100 % local · aucune donnée ne quitte le Mac": "100% local · no data leaves your Mac",
