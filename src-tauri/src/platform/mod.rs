@@ -40,7 +40,41 @@ pub trait Platform: Send + Sync {
     fn scan_leftovers(&self, installed: &[AppInfo], targets: &[String]) -> HashMap<String, Vec<Leftover>>;
     fn scan_cleanup(&self) -> Vec<CleanupCategory>;
     fn list_startup(&self, installed: &[AppInfo]) -> Vec<StartupItem>;
+    /// Nom du cask Homebrew qui a installé l'app `app_path`, s'il y en a un.
+    fn brew_cask_for(&self, _app_path: &Path) -> Option<String> {
+        None
+    }
 
     // --- Destructif : à n'appeler QUE depuis `safety::executor` ---
     fn move_to_trash(&self, path: &Path) -> Result<(), PlatformError>;
+
+    /// Supprime définitivement le contenu de `trash` (la Corbeille de l'utilisateur).
+    fn empty_trash(&self, _trash: &Path) -> Result<(), PlatformError> {
+        Err(PlatformError::NotImplemented("vider la Corbeille"))
+    }
+
+    /// `brew uninstall --cask <token>`.
+    fn brew_uninstall_cask(&self, _token: &str) -> Result<(), PlatformError> {
+        Err(PlatformError::NotImplemented("Homebrew"))
+    }
+
+    /// Active ou désactive un service de l'utilisateur (`launchctl`, domaine gui).
+    fn set_user_service_enabled(&self, _plist: &Path, _label: &str, _enabled: bool) -> Result<(), PlatformError> {
+        Err(PlatformError::NotImplemented("services au démarrage"))
+    }
+
+    /// Exécute des opérations avec les droits administrateur, en UNE demande de mot de
+    /// passe (fenêtre de macOS). Un résultat par opération, dans l'ordre.
+    fn run_privileged(&self, _ops: &[PrivilegedOp]) -> Result<Vec<Result<(), String>>, PlatformError> {
+        Err(PlatformError::NotImplemented("droits administrateur"))
+    }
+}
+
+/// Opération qui demande les droits administrateur.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PrivilegedOp {
+    /// Déplace `path` vers la Corbeille de l'utilisateur (`dest` : nom libre dans ~/.Trash).
+    MoveToTrash { path: std::path::PathBuf, dest: std::path::PathBuf },
+    /// `launchctl enable|disable system/<label>` (puis démarre ou arrête le service).
+    SystemService { plist: std::path::PathBuf, label: String, enabled: bool },
 }

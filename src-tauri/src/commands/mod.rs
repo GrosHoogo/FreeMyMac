@@ -11,12 +11,33 @@ use crate::model::{
     ActionPlan, AppInfo, BackendInfo, CleanupCategory, DiskUsage, ExecutionReport, JournalEntry, Leftover,
     Settings, StartupItem, SystemStatus,
 };
-use crate::safety::{executor, settings};
+use crate::safety::executor::{self, Exec};
+use crate::safety::settings;
 use crate::AppState;
 
+pub mod actions;
 pub mod disk;
 
 pub(crate) type CmdResult<T> = Result<T, String>;
+
+/// Vrai si toucher `path` demande les droits administrateur : dossier parent non
+/// modifiable, ou dossier lui-même non modifiable (un dossier déplacé met à jour « .. »).
+pub(crate) fn needs_admin(path: &Path) -> bool {
+    let writable = |p: &Path| {
+        std::ffi::CString::new(p.as_os_str().as_encoded_bytes())
+            .is_ok_and(|c| unsafe { libc::access(c.as_ptr(), libc::W_OK) == 0 })
+    };
+    let Some(parent) = path.parent() else { return true };
+    !writable(parent) || (path.symlink_metadata().is_ok_and(|m| m.is_dir()) && !writable(path))
+}
+
+/// Exécute un plan avec le mode simulation en vigueur. Seul chemin vers l'executor.
+pub(crate) fn run_plan(st: &AppState, plan: &ActionPlan) -> ExecutionReport {
+    let dry_run = st.settings.lock().unwrap().dry_run;
+    let trash = st.home.join(".Trash");
+    let ctx = Exec { platform: st.platform.as_ref(), guard: &st.guard, journal: &st.journal, backup: &st.backup, trash_dir: &trash };
+    executor::execute(&ctx, plan, dry_run)
+}
 
 /// Exécute `f` sur un fil dédié avec accès à l'état de l'app.
 pub(crate) async fn blocking<T: Send + 'static>(
@@ -125,6 +146,8 @@ pub async fn scan_cleanup(app: AppHandle) -> CmdResult<Vec<CleanupCategory>> {
             }
         }
         cats.retain(|c| !c.items.is_empty());
+        // Le nettoyage ne pourra porter que sur ces éléments-là.
+        *st.cleanup_cache.lock().unwrap() = cats.clone();
         cats
     })
     .await
@@ -155,6 +178,5 @@ pub fn get_plan(state: State<'_, AppState>, plan_id: String) -> CmdResult<Action
 #[tauri::command]
 pub fn execute_plan(state: State<'_, AppState>, plan_id: String) -> CmdResult<ExecutionReport> {
     let plan = state.plans.lock().unwrap().remove(&plan_id).ok_or("plan introuvable ou déjà exécuté")?;
-    let dry_run = state.settings.lock().unwrap().dry_run;
-    Ok(executor::execute(state.platform.as_ref(), &state.guard, &state.journal, &plan, dry_run))
+    Ok(run_plan(&state, &plan))
 }

@@ -312,6 +312,7 @@ mod tests {
             size_bytes: None,
             reason: "test".into(),
             needs_admin: false,
+            argument: None,
         };
         assert!(guard().check_action(&a).is_err());
     }

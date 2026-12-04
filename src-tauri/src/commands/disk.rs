@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use chrono::{DateTime, Utc};
 use tauri::{AppHandle, Emitter, Manager, State};
 
-use super::{CmdResult, blocking};
+use super::{CmdResult, blocking, needs_admin};
 use crate::AppState;
 use crate::model::{
     ActionKind, ActionPlan, DiskEntry, DiskEntryKind, DiskScanProgress, DiskSummary, PlannedAction, RefusedPath,
@@ -197,13 +197,6 @@ pub fn disk_children(state: State<'_, AppState>, path: String) -> CmdResult<Vec<
     Ok(out)
 }
 
-/// Le dossier parent n'est pas modifiable par l'utilisateur : il faudra le mot de passe administrateur.
-fn needs_admin(path: &Path) -> bool {
-    let Some(parent) = path.parent() else { return true };
-    let Ok(c) = std::ffi::CString::new(parent.as_os_str().as_encoded_bytes()) else { return true };
-    unsafe { libc::access(c.as_ptr(), libc::W_OK) != 0 }
-}
-
 /// Retire les chemins déjà couverts par un dossier parent choisi.
 pub fn without_nested(mut paths: Vec<PathBuf>) -> Vec<PathBuf> {
     paths.sort();
@@ -244,6 +237,7 @@ pub fn disk_plan_trash(state: State<'_, AppState>, paths: Vec<String>) -> CmdRes
             size_bytes: size,
             reason: "choisi dans l'explorateur du disque".into(),
             needs_admin: needs_admin(&path),
+            argument: None,
         });
     }
     drop(d);

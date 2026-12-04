@@ -94,6 +94,14 @@ pub struct DiskUsage {
 #[ts(export)]
 pub enum ActionKind {
     MoveToTrash,
+    /// Vide la Corbeille de l'utilisateur (définitif). Cible : `~/.Trash` uniquement.
+    EmptyTrash,
+    /// `brew uninstall --cask <argument>` ; cible : l'app installée par ce cask.
+    BrewUninstallCask,
+    /// `launchctl disable` ; cible : le .plist, argument : le label du service.
+    DisableStartup,
+    /// `launchctl enable` ; cible : le .plist, argument : le label du service.
+    EnableStartup,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, TS)]
@@ -110,6 +118,8 @@ pub struct PlannedAction {
     /// Pourquoi cette action est proposée (affiché à l'utilisateur).
     pub reason: String,
     pub needs_admin: bool,
+    /// Paramètre propre au type d'action (nom du cask, label du service).
+    pub argument: Option<String>,
 }
 
 /// Plan d'actions présenté à l'utilisateur avant toute exécution.
@@ -165,6 +175,58 @@ pub struct ExecutionReport {
     pub outcomes: Vec<ActionOutcome>,
     #[ts(type = "number")]
     pub freed_bytes: u64,
+    /// Ce qui aurait été libéré (simulation) ou l'a été (réel).
+    #[ts(type = "number")]
+    pub planned_bytes: u64,
+}
+
+/// Comment une app sera désinstallée.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, TS)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+#[ts(export)]
+pub enum UninstallMethod {
+    Trash,
+    Brew { command: String },
+    /// Désinstalleur de l'éditeur : BroomMyMac ne le lance pas lui-même.
+    Vendor { label: String },
+    /// Jeu géré par son lanceur (Steam, Epic) : à désinstaller depuis celui-ci.
+    Launcher { label: String },
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct UninstallTarget {
+    pub app: AppInfo,
+    pub method: UninstallMethod,
+    pub leftovers: Vec<Leftover>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct RefusedApp {
+    pub app: AppInfo,
+    pub reason: String,
+}
+
+/// Aperçu d'une désinstallation. L'exécution ne peut que retirer des restes de cet aperçu.
+#[derive(Serialize, Deserialize, Clone, Debug, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct UninstallPreview {
+    pub plan_id: String,
+    pub targets: Vec<UninstallTarget>,
+    pub refused: Vec<RefusedApp>,
+}
+
+/// Résultat d'une bascule au démarrage : l'élément tel qu'il est maintenant.
+#[derive(Serialize, Deserialize, Clone, Debug, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct StartupChange {
+    pub item: StartupItem,
+    pub outcome: ActionOutcome,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, TS)]

@@ -29,6 +29,12 @@ pub struct AppState {
     pub home: PathBuf,
     /// Analyse du disque complet : arbre en mémoire et analyse en cours.
     pub disk: Mutex<commands::disk::DiskState>,
+    /// Sauvegarde des .plist avant modification.
+    pub backup: safety::backup::Backup,
+    /// Dernière analyse de nettoyage : seuls ses éléments peuvent être nettoyés.
+    pub cleanup_cache: Mutex<Vec<model::CleanupCategory>>,
+    /// Désinstallations préparées, en attente de confirmation.
+    pub uninstalls: Mutex<HashMap<String, model::UninstallPreview>>,
 }
 
 /// Le vrai Mac par défaut. `BROOM_PLATFORM=mock` affiche les données fictives.
@@ -67,6 +73,7 @@ pub fn run() {
                     if platform.system_status().full_disk_access { "oui" } else { "non" }
                 )),
             );
+            let backup = safety::backup::Backup::new(&data_dir);
             app.manage(AppState {
                 platform,
                 guard,
@@ -78,6 +85,9 @@ pub fn run() {
                 apps_cache: Mutex::new(None),
                 home,
                 disk: Mutex::new(Default::default()),
+                backup,
+                cleanup_cache: Mutex::new(Vec::new()),
+                uninstalls: Mutex::new(HashMap::new()),
             });
             Ok(())
         })
@@ -104,6 +114,10 @@ pub fn run() {
             commands::disk::reveal_in_finder,
             commands::disk::open_full_disk_access_settings,
             commands::disk::reveal_self,
+            commands::actions::prepare_uninstall,
+            commands::actions::execute_uninstall,
+            commands::actions::execute_cleanup,
+            commands::actions::set_startup_enabled,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de BroomMyMac");
