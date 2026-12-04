@@ -65,7 +65,7 @@ export const useApp = create<State>((set, get) => ({
   cleanup: [],
   cleanupLoading: true,
   status: { fullDiskAccess: false },
-  settings: { dryRun: true, language: lang() },
+  settings: { dryRun: true, language: lang(), accessPrompted: false },
   loading: true,
   progress: null,
   error: null,
@@ -97,7 +97,12 @@ export const useApp = create<State>((set, get) => ({
       set({ apps, disk, settings, status, loading: false })
       if (!refresh) {
         if (status.fullDiskAccess && autoScanPending()) get().afterAccessGranted()
-        else if (!status.fullDiskAccess && promptMode() === 'ask') set({ accessOpen: true })
+        // La demande ne s'ouvre d'elle-même qu'une fois, retenue par le backend
+        // (settings.json) : quitter et rouvrir l'app ne la fait pas revenir.
+        else if (!status.fullDiskAccess && !settings.accessPrompted && promptMode() === 'ask') {
+          set({ accessOpen: true })
+          api.markAccessPrompted().then((s) => set({ settings: s })).catch(() => {})
+        }
       }
     } catch (e) {
       set({ error: String(e), loading: false })

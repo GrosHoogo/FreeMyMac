@@ -129,6 +129,8 @@ pub fn run() {
             commands::disk::reveal_in_finder,
             commands::disk::open_full_disk_access_settings,
             commands::disk::reveal_self,
+            commands::disk::revoke_full_disk_access,
+            commands::mark_access_prompted,
             commands::actions::prepare_uninstall,
             commands::actions::execute_uninstall,
             commands::actions::execute_cleanup,

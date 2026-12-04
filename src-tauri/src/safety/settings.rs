@@ -56,7 +56,7 @@ mod tests {
     fn save_and_reload() {
         let tmp = tempfile::tempdir().unwrap();
         let p = tmp.path().join("settings.json");
-        save(&p, &Settings { dry_run: false, language: "fr".into() }).unwrap();
+        save(&p, &Settings { dry_run: false, language: "fr".into(), access_prompted: true }).unwrap();
         assert_eq!(load(&p).language, "fr");
         assert!(!load(&p).dry_run);
     }

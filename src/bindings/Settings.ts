@@ -8,4 +8,9 @@ dryRun: boolean,
 /**
  * Langue de l'interface : "en" (par défaut) ou "fr".
  */
-language: string, };
+language: string, 
+/**
+ * La demande d'accès complet au disque a déjà été montrée une fois :
+ * elle ne s'ouvre plus d'elle-même, même après avoir quitté l'app.
+ */
+accessPrompted: boolean, };

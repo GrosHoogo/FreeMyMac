@@ -251,6 +251,10 @@ pub struct Settings {
     /// Langue de l'interface : "en" (par défaut) ou "fr".
     #[serde(default = "default_language")]
     pub language: String,
+    /// La demande d'accès complet au disque a déjà été montrée une fois :
+    /// elle ne s'ouvre plus d'elle-même, même après avoir quitté l'app.
+    #[serde(default)]
+    pub access_prompted: bool,
 }
 
 fn default_language() -> String {
@@ -259,7 +263,7 @@ fn default_language() -> String {
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { dry_run: true, language: default_language() }
+        Self { dry_run: true, language: default_language(), access_prompted: false }
     }
 }
 

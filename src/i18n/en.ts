@@ -321,6 +321,12 @@ const en: Record<string, string> = {
   "{size} sur le disque": "{size} on disk",
   "{size} à récupérer": "{size} to reclaim",
   "Éléments au démarrage": "Startup items",
+  // --- Full Disk Access in Settings ---
+  "Accès retiré. Quittez et rouvrez FreeMyMac pour que macOS l’applique.": "Access removed. Quit and reopen FreeMyMac for macOS to apply it.",
+  "Accès retiré. Vous pouvez le redonner ici à tout moment.": "Access removed. You can grant it again here at any time.",
+  "FreeMyMac ne verra plus vos Documents, le Bureau, les Téléchargements ni les données des apps. Rien n’est supprimé.": "FreeMyMac will no longer see your Documents, Desktop, Downloads or app data. Nothing is deleted.",
+  "Retirer l’accès": "Remove access",
+  "Retirer l’accès…": "Remove access…",
   // --- Demo data ---
   "Conteneur sandbox créé par macOS pour cette app": "Sandbox container macOS created for this app",
   "Service de mise à jour lancé à l'ouverture de session": "Update service started at login",

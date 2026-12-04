@@ -313,6 +313,33 @@ pub fn open_full_disk_access_settings() -> CmdResult<()> {
     Ok(())
 }
 
+/// Retire l'accès complet au disque accordé à FreeMyMac (`tccutil reset`).
+/// Ne touche qu'à l'autorisation de FreeMyMac, jamais à celles des autres apps.
+/// Renvoie l'état relu ; si macOS refuse, l'utilisateur passe par les Réglages.
+#[tauri::command]
+pub fn revoke_full_disk_access(app: AppHandle, state: State<'_, AppState>) -> CmdResult<crate::model::SystemStatus> {
+    if state.platform.name() == "mock" {
+        return Err(tr("indisponible en mode démonstration").into());
+    }
+    let id = app.config().identifier.clone();
+    let out = std::process::Command::new("/usr/bin/tccutil")
+        .args(["reset", "SystemPolicyAllFiles", &id])
+        .output()
+        .map_err(|e| e.to_string())?;
+    let ok = out.status.success();
+    let _ = state.journal.record(
+        state.settings.lock().unwrap().dry_run,
+        "access.revoke",
+        None,
+        if ok { "ok" } else { "failed" },
+        (!ok).then(|| String::from_utf8_lossy(&out.stderr).trim().to_string()),
+    );
+    if !ok {
+        return Err(tr("macOS n'a pas pu retirer l'accès : désactivez FreeMyMac dans les Réglages.").into());
+    }
+    Ok(state.platform.system_status())
+}
+
 /// Montre FreeMyMac lui-même dans le Finder, pour le glisser dans la liste
 /// « Accès complet au disque » s'il n'y apparaît pas.
 #[tauri::command]

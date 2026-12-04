@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'framer-motion'
-import { CheckCircle2, FlaskConical, HardDrive, Languages, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { CheckCircle2, FlaskConical, HardDrive, Languages, RefreshCw, ShieldCheck, ShieldOff, TriangleAlert } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { BackendInfo } from '../bindings/BackendInfo'
 import { Sheet } from '../components/Sheet'
@@ -56,11 +56,67 @@ function LanguagePicker() {
   )
 }
 
+/** Boutons de la carte « Accès complet au disque » : autoriser, ou retirer l'accès. */
+function AccessActions() {
+  const fda = useApp((s) => s.status.fullDiskAccess)
+  const load = useApp((s) => s.load)
+  const [step, setStep] = useState<'idle' | 'confirm' | 'busy'>('idle')
+  const [note, setNote] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null)
+
+  const revoke = async () => {
+    setStep('busy')
+    try {
+      const status = await api.revokeFullDiskAccess()
+      useApp.setState({ status })
+      setNote(
+        status.fullDiskAccess
+          ? { tone: 'warn', text: t('Accès retiré. Quittez et rouvrez FreeMyMac pour que macOS l’applique.') }
+          : { tone: 'ok', text: t('Accès retiré. Vous pouvez le redonner ici à tout moment.') },
+      )
+    } catch (e) {
+      setNote({ tone: 'warn', text: String(e) })
+      api.openFullDiskAccessSettings().catch(() => {})
+    }
+    setStep('idle')
+  }
+
+  return (
+    <div className="flex flex-col items-end gap-3">
+      {step === 'confirm' ? (
+        <div className="flex max-w-sm flex-col items-end gap-3 text-right">
+          <p className="text-sm text-white/60">
+            {t('FreeMyMac ne verra plus vos Documents, le Bureau, les Téléchargements ni les données des apps. Rien n’est supprimé.')}
+          </p>
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={() => setStep('idle')}>{t('Annuler')}</Button>
+            <Button variant="danger" icon={<ShieldOff size={16} />} onClick={revoke} data-autofocus>
+              {t('Retirer l’accès')}
+            </Button>
+          </div>
+        </div>
+      ) : fda ? (
+        <div className="flex gap-2">
+          <Button icon={<RefreshCw size={16} />} onClick={() => load(true)}>{t('Réanalyser')}</Button>
+          <Button variant="ghost" icon={<ShieldOff size={16} />} disabled={step === 'busy'} onClick={() => { setNote(null); setStep('confirm') }}>
+            {t('Retirer l’accès…')}
+          </Button>
+        </div>
+      ) : (
+        <Button variant="primary" onClick={() => { setNote(null); useApp.getState().openAccess() }}>{t('Autoriser…')}</Button>
+      )}
+      {note && (
+        <p role="status" className={`max-w-sm text-right text-sm ${note.tone === 'ok' ? 'text-emerald-300' : 'text-amber-200'}`}>
+          {note.text}
+        </p>
+      )}
+    </div>
+  )
+}
+
 export function Settings() {
   const settings = useApp((s) => s.settings)
   const setSettings = useApp((s) => s.setSettings)
   const fda = useApp((s) => s.status.fullDiskAccess)
-  const load = useApp((s) => s.load)
   const [info, setInfo] = useState<BackendInfo | null>(null)
   const [asking, setAsking] = useState(false)
   const [phrase, setPhrase] = useState('')
@@ -119,11 +175,7 @@ export function Settings() {
                 </>
               )}
             </div>
-            {fda ? (
-              <Button icon={<RefreshCw size={16} />} onClick={() => load(true)}>{t('Réanalyser')}</Button>
-            ) : (
-              <Button variant="primary" onClick={() => useApp.getState().openAccess()}>{t('Autoriser…')}</Button>
-            )}
+            <AccessActions />
           </div>
         </Card>
         <Card icon={<Languages size={22} />} title={t('Langue')}>

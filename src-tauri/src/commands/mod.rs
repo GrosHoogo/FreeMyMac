@@ -88,6 +88,17 @@ pub fn set_dry_run(state: State<'_, AppState>, enabled: bool, confirmation: Opti
     Ok(s.clone())
 }
 
+/// Note que la demande d'accès complet au disque a été montrée (une seule fois).
+#[tauri::command]
+pub fn mark_access_prompted(state: State<'_, AppState>) -> CmdResult<Settings> {
+    let mut s = state.settings.lock().unwrap();
+    if !s.access_prompted {
+        s.access_prompted = true;
+        settings::save(&state.settings_path, &s).map_err(|e| e.to_string())?;
+    }
+    Ok(s.clone())
+}
+
 /// Change la langue des textes produits par le backend. Les résultats déjà en
 /// mémoire sont refaits pour suivre la nouvelle langue.
 #[tauri::command]

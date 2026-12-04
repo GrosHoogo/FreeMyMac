@@ -13,7 +13,13 @@ import { mockCleanup, mockLeftovers, mockStartup } from '../mocks/system'
 import type { CleanupCategory, StartupItem, UninstallMethod, UninstallPreview } from '../types/ui'
 import { lang, t } from '../i18n'
 
-const settings: Settings = { dryRun: true, language: 'en' }
+const MOCK_PROMPTED = 'freemymac.mock.accessPrompted'
+const settings: Settings = {
+  dryRun: true,
+  language: 'en',
+  // Comme le vrai settings.json : retenu d'un lancement à l'autre.
+  accessPrompted: typeof localStorage !== 'undefined' && localStorage.getItem(MOCK_PROMPTED) === '1',
+}
 const plans = new Map<string, UninstallPreview>()
 const diskPlans = new Map<string, TrashPreview>()
 let diskScanned = false
@@ -240,6 +246,13 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
     case 'disk_forget':
       mockDiskForget(args.paths as string[])
       return mockDiskSummary() as T
+    case 'mark_access_prompted':
+      settings.accessPrompted = true
+      localStorage.setItem(MOCK_PROMPTED, '1')
+      return { ...settings } as T
+    case 'revoke_full_disk_access':
+      mockFda = false
+      return { fullDiskAccess: mockFda } as T
     case 'open_full_disk_access_settings':
       setTimeout(() => (mockFda = true), 3000)
       return undefined as T
