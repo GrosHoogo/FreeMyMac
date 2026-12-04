@@ -7,7 +7,7 @@ import { CleanupSheet } from './components/sheets/CleanupSheet'
 import { SuggestionsSheet } from './components/sheets/SuggestionsSheet'
 import { UninstallSheet } from './components/sheets/UninstallSheet'
 import { AmbientBackground } from './components/tv/AmbientBackground'
-import { GlassNav } from './components/tv/GlassNav'
+import { GlassNav, SIDEBAR_WIDTH } from './components/tv/GlassNav'
 import { TABS } from './lib/labels'
 import { SelectionBar } from './components/ui'
 import { useSpatialNav } from './hooks/useSpatialNav'
@@ -126,7 +126,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <AmbientBackground />
       <GlassNav />
-      <main className="min-h-screen">
+      <main className="min-h-screen" style={{ paddingLeft: SIDEBAR_WIDTH }}>
         {error ? (
           <p className="px-16 pt-40 text-xl text-red-300">{t('Erreur : {e}', { e: error })}</p>
         ) : loading ? (
