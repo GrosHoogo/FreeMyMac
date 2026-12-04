@@ -256,7 +256,8 @@ impl Scanner {
 
 /// Vue d'ensemble façon Réglages › Stockage, calculée à partir de l'arbre.
 /// Chaque octet mesuré n'est compté que dans une catégorie.
-pub fn categories(tree: &Node, root: &Path, home: &Path, used: u64) -> Vec<StorageCategory> {
+/// `hidden` : volumes cachés du système (Preboot, Recovery, VM, Update), mesurés à part.
+pub fn categories(tree: &Node, root: &Path, home: &Path, used: u64, hidden: u64) -> Vec<StorageCategory> {
     let size = |p: &Path| relative(root, p).and_then(|r| tree.find(&r)).map_or(0, |n| n.size);
     let sum = |ps: &[PathBuf]| ps.iter().map(|p| size(p)).sum::<u64>();
     let h = |rel: &str| home.join(rel);
@@ -286,7 +287,8 @@ pub fn categories(tree: &Node, root: &Path, home: &Path, used: u64) -> Vec<Stora
     let counted = applications + documents + desktop + downloads + pictures + movies + music + icloud + mail + developer
         + library + other_home + macos + other_users;
     let system = tree.size.saturating_sub(counted);
-    let unmeasured = used.saturating_sub(tree.size);
+    let hidden = hidden.min(used.saturating_sub(tree.size));
+    let unmeasured = used.saturating_sub(tree.size + hidden);
 
     let p = |path: PathBuf| Some(path.to_string_lossy().into_owned());
     let cat = |id: &str, label: &str, description: &str, color: &str, size_bytes: u64, path: Option<String>| StorageCategory {
@@ -314,10 +316,18 @@ pub fn categories(tree: &Node, root: &Path, home: &Path, used: u64) -> Vec<Stora
         cat("macos", "macOS", "Le système lui-même (protégé)", "#DFE4EA", macos, p("/System".into())),
         cat("system", "Données système", "Mémoire virtuelle, journaux, caches système, Bibliothèque partagée…", "#57606F", system, p("/private".into())),
         cat(
+            "hidden_volumes",
+            "Volumes système cachés",
+            "Démarrage, récupération, mémoire virtuelle et mises à jour de macOS (protégé)",
+            "#B8C2CC",
+            hidden,
+            None,
+        ),
+        cat(
             "unmeasured",
-            "Non mesuré",
-            "Instantanés APFS, espace purgeable et dossiers que macOS n'a pas laissé lire",
-            "#2F3542",
+            "Réservé par macOS",
+            "Index Spotlight, historique des versions, instantanés et espace purgeable : fermés à toutes les apps",
+            "#5B6577",
             unmeasured,
             None,
         ),
@@ -443,7 +453,7 @@ mod tests {
         write(&home.join("stuff/big.iso"), 1_200_000);
         write(&r.join("System/kernel"), 1_300_000);
         let tree = Scanner::new(r, r, true).scan(r);
-        let cats = categories(&tree, r, &home, tree.size + 5_000_000);
+        let cats = categories(&tree, r, &home, tree.size + 5_000_000, 0);
         let get = |id: &str| cats.iter().find(|c| c.id == id).map_or(0, |c| c.size_bytes);
         let sum_measured: u64 = cats.iter().filter(|c| c.id != "unmeasured").map(|c| c.size_bytes).sum();
         assert_eq!(sum_measured, tree.size, "chaque octet dans une seule catégorie");

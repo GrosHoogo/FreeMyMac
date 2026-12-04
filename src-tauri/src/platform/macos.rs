@@ -62,6 +62,13 @@ impl Platform for MacPlatform {
         statvfs_usage(Path::new("/System/Volumes/Data")).or_else(|_| statvfs_usage(Path::new("/")))
     }
 
+    fn hidden_system_volumes(&self) -> u64 {
+        let Ok(out) = std::process::Command::new("/usr/sbin/diskutil").args(["apfs", "list", "-plist"]).output() else {
+            return 0;
+        };
+        plist::from_bytes::<plist::Value>(&out.stdout).map_or(0, |v| hidden_volumes_in(&v))
+    }
+
     fn exists(&self, path: &Path) -> bool {
         path.symlink_metadata().is_ok()
     }
@@ -96,6 +103,36 @@ impl Platform for MacPlatform {
     }
 }
 
+/// Dans la sortie de `diskutil apfs list -plist` : somme des volumes Preboot,
+/// Recovery, VM et Update du conteneur qui porte le volume « Data ».
+fn hidden_volumes_in(v: &plist::Value) -> u64 {
+    const HIDDEN: [&str; 4] = ["Preboot", "Recovery", "VM", "Update"];
+    let roles = |vol: &plist::Dictionary| -> Vec<String> {
+        vol.get("Roles")
+            .and_then(|r| r.as_array())
+            .map(|a| a.iter().filter_map(|x| x.as_string().map(str::to_owned)).collect())
+            .unwrap_or_default()
+    };
+    let containers = v.as_dictionary().and_then(|d| d.get("Containers")).and_then(|c| c.as_array());
+    for c in containers.into_iter().flatten() {
+        let vols: Vec<&plist::Dictionary> = c
+            .as_dictionary()
+            .and_then(|d| d.get("Volumes"))
+            .and_then(|v| v.as_array())
+            .map(|a| a.iter().filter_map(|x| x.as_dictionary()).collect())
+            .unwrap_or_default();
+        if !vols.iter().any(|vol| roles(vol).iter().any(|r| r == "Data")) {
+            continue;
+        }
+        return vols
+            .iter()
+            .filter(|vol| roles(vol).iter().any(|r| HIDDEN.contains(&r.as_str())))
+            .filter_map(|vol| vol.get("CapacityInUse").and_then(|n| n.as_unsigned_integer()))
+            .sum();
+    }
+    0
+}
+
 pub fn statvfs_usage(path: &Path) -> Result<DiskUsage, PlatformError> {
     let c = CString::new(path.as_os_str().as_bytes()).map_err(|e| PlatformError::Other(e.to_string()))?;
     let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
@@ -111,6 +148,23 @@ pub fn statvfs_usage(path: &Path) -> Result<DiskUsage, PlatformError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hidden_volumes_of_the_data_container() {
+        let xml = br#"<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>Containers</key><array>
+          <dict><key>Volumes</key><array>
+            <dict><key>Roles</key><array><string>Preboot</string></array><key>CapacityInUse</key><integer>999</integer></dict>
+          </array></dict>
+          <dict><key>Volumes</key><array>
+            <dict><key>Roles</key><array><string>Data</string></array><key>CapacityInUse</key><integer>5000</integer></dict>
+            <dict><key>Roles</key><array><string>Preboot</string></array><key>CapacityInUse</key><integer>100</integer></dict>
+            <dict><key>Roles</key><array><string>VM</string></array><key>CapacityInUse</key><integer>20</integer></dict>
+            <dict><key>Roles</key><array><string>System</string></array><key>CapacityInUse</key><integer>700</integer></dict>
+          </array></dict>
+        </array></dict></plist>"#;
+        let v: plist::Value = plist::from_bytes(xml).unwrap();
+        assert_eq!(hidden_volumes_in(&v), 120);
+    }
 
     #[test]
     fn disk_usage_is_coherent() {

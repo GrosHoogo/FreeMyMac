@@ -28,6 +28,12 @@ pub trait Platform: Send + Sync {
     // --- Lecture seule ---
     fn list_apps(&self, progress: &Progress) -> Result<Vec<AppInfo>, PlatformError>;
     fn disk_usage(&self) -> Result<DiskUsage, PlatformError>;
+    /// Octets pris par les volumes cachés du système (démarrage, secours, mémoire
+    /// virtuelle, mises à jour) dans le conteneur du disque principal : comptés dans
+    /// « utilisé » mais invisibles depuis `/`.
+    fn hidden_system_volumes(&self) -> u64 {
+        0
+    }
     fn exists(&self, path: &Path) -> bool;
     fn system_status(&self) -> SystemStatus;
     /// Restes des apps `targets` (identifiants), parmi l'inventaire `installed`.

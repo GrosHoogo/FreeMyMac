@@ -68,7 +68,7 @@ fn summarize(st: &AppState, root: &Path, tree: &Node, files: u64, unreadable: u6
         duration_ms: ms,
         finished_at: Utc::now(),
         cancelled,
-        categories: categories(tree, root, &st.home, used),
+        categories: categories(tree, root, &st.home, used, if root == Path::new("/") { st.platform.hidden_system_volumes() } else { 0 }),
     }
 }
 

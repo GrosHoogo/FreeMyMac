@@ -25,7 +25,9 @@ fn main() {
     let c = std::ffi::CString::new("/System/Volumes/Data").unwrap();
     unsafe { libc::statvfs(c.as_ptr(), &mut st) };
     let used = (st.f_blocks - st.f_bfree) as u64 * st.f_frsize as u64;
-    for c in categories(&tree, &root, &home, used) {
+    use broom_lib::platform::Platform;
+    let hidden = broom_lib::platform::macos::MacPlatform { home: home.clone(), data_dir: std::env::temp_dir() }.hidden_system_volumes();
+    for c in categories(&tree, &root, &home, used, hidden) {
         eprintln!("  {:<32} {:>8.2} Go", c.label, c.size_bytes as f64 / 1e9);
     }
     eprintln!("Plus gros à la racine :");
