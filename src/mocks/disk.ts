@@ -122,7 +122,8 @@ export function mockDiskSummary(): DiskSummary {
     ['library', 'Données des apps', 'Bibliothèque : réglages, caches et données des apps', '#A4B0BE', h('Library') - h('Library/Developer') - h('Library/Mobile Documents'), '/Users/demo/Library'],
     ['macos', 'macOS', 'Le système lui-même (protégé)', '#DFE4EA', s('/System'), '/System'],
     ['system', 'Données système', 'Mémoire virtuelle, journaux, caches système, Bibliothèque partagée…', '#57606F', s('/private') + s('/Library'), '/private'],
-    ['unmeasured', 'Non mesuré', 'Instantanés APFS, espace purgeable et dossiers que macOS n’a pas laissé lire', '#2F3542', 14 * G, null],
+    ['hidden_volumes', 'Volumes système cachés', 'Démarrage, récupération, mémoire virtuelle et mises à jour de macOS (protégé)', '#B8C2CC', 10.5 * G, null],
+    ['unmeasured', 'Réservé par macOS', 'Index Spotlight, historique des versions, instantanés et espace purgeable : fermés à toutes les apps', '#5B6577', 3.5 * G, null],
   ]
   return {
     root: '/',

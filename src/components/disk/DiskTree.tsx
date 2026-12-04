@@ -3,47 +3,13 @@
 // Entrée ouvrir le dossier (ou le montrer dans le Finder pour un fichier).
 
 import { motion } from 'framer-motion'
-import {
-  AppWindow,
-  Check,
-  ChevronRight,
-  Code,
-  Ellipsis,
-  File,
-  FileArchive,
-  FileImage,
-  FileText,
-  Film,
-  Folder,
-  FolderLock,
-  FolderOpen,
-  Lock,
-  Music,
-  Package,
-} from 'lucide-react'
+import { Check, ChevronRight, FolderOpen, Lock } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 import type { DiskEntry } from '../../bindings/DiskEntry'
 import { api } from '../../lib/api'
 import { formatBytes, formatRelative } from '../../lib/format'
 import { useDisk } from '../../store/disk'
-
-const EXT: [RegExp, typeof File][] = [
-  [/\.(mov|mp4|m4v|mkv|avi|webm|braw|mxf)$/i, Film],
-  [/\.(zip|dmg|iso|pkg|xip|tar|gz|tgz|7z|rar|ipsw)$/i, FileArchive],
-  [/\.(png|jpe?g|heic|gif|psd|tiff?|raw|cr2|nef|dng)$/i, FileImage],
-  [/\.(mp3|wav|aiff?|flac|m4a|logicx)$/i, Music],
-  [/\.(pdf|docx?|pages|txt|md|key|pptx?|xlsx?|numbers)$/i, FileText],
-  [/\.(js|ts|rs|py|swift|json|db|sqlite|o|a|dylib)$/i, Code],
-]
-
-function EntryIcon({ e }: { e: DiskEntry }) {
-  const cls = 'shrink-0 text-white/70'
-  if (e.kind === 'others') return <Ellipsis size={20} className={cls} />
-  if (e.kind === 'folder') return e.unreadable && e.sizeBytes === 0 ? <FolderLock size={20} className="shrink-0 text-amber-300/80" /> : <Folder size={20} className="shrink-0 text-sky-300/90" />
-  if (e.kind === 'package') return e.name.toLowerCase().endsWith('.app') ? <AppWindow size={20} className={cls} /> : <Package size={20} className={cls} />
-  const Icon = EXT.find(([re]) => re.test(e.name))?.[1] ?? File
-  return <Icon size={20} className={cls} />
-}
+import { EntryIcon } from './icons'
 
 function meta(e: DiskEntry): string {
   if (e.unreadable && e.sizeBytes === 0) return 'Verrouillé par macOS · accordez l’accès complet au disque'

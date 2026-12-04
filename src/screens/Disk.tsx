@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { DiskSummary } from '../bindings/DiskSummary'
 import { TrashSheet } from '../components/disk/TrashSheet'
 import { TreeLevel } from '../components/disk/DiskTree'
+import { CATEGORY_ICON, Tile } from '../components/disk/icons'
 import { Button } from '../components/ui'
 import { formatBytes, formatRelative } from '../lib/format'
 import { useApp } from '../store/app'
@@ -56,10 +57,7 @@ function StorageBar({ summary, onPick }: { summary: DiskSummary; onPick: (path: 
             transition={{ duration: 0.7, delay: i * 0.03, ease: [0.2, 0.8, 0.2, 1] }}
             className="h-full border-r border-black/30 outline-none transition-[filter] last:border-r-0 hover:brightness-125 disabled:cursor-default"
             style={{
-              background:
-                c.id === 'unmeasured'
-                  ? `repeating-linear-gradient(135deg, ${c.color} 0 6px, #3d4450 6px 12px)`
-                  : c.color,
+              background: c.color,
             }}
           />
         ))}
@@ -91,7 +89,7 @@ function Categories({ summary, onPick }: { summary: DiskSummary; onPick: (path: 
           onMouseEnter={() => setAccent(c.color)}
           className="flex w-full items-center gap-5 border-b border-white/5 px-7 py-4 text-left outline-none transition-colors last:border-b-0 hover:bg-white/[0.05] focus-visible:bg-white/[0.1] disabled:cursor-default disabled:hover:bg-transparent"
         >
-          <span className="size-9 shrink-0 rounded-xl shadow-inner" style={{ background: c.color }} />
+          <Tile Icon={CATEGORY_ICON[c.id] ?? HardDrive} color={c.color} size={44} />
           <span className="min-w-0 flex-1">
             <span className="block text-[17px] font-semibold text-white">{c.label}</span>
             <span className="block truncate text-sm text-white/45">{c.description}</span>
@@ -228,7 +226,8 @@ export function Disk() {
   }
 
   return (
-    <div className="px-16 pb-40 pt-32">
+    // Marge du bas réservée à la barre de sélection seulement quand elle est affichée.
+    <div className={`px-16 pt-32 transition-[padding] ${selection.size > 0 ? 'pb-36' : 'pb-12'}`}>
       <div className="flex items-end justify-between gap-8">
         <div>
           <h1 className="text-6xl font-bold tracking-tight text-white">Disque</h1>
