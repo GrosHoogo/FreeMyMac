@@ -29,7 +29,7 @@
 <br>
 
 <p align="center">
-  <img src=".github/assets/tour.webp" alt="A tour of FreeMyMac: home, suggestions and the applications library" width="100%">
+  <img src=".github/assets/tour.webp" alt="A tour of FreeMyMac: the home dashboard with its KPIs and shortcuts, then the applications library" width="100%">
 </p>
 
 ## ✨ Why FreeMyMac?
@@ -46,6 +46,14 @@ Most Mac cleaners ask you to trust a big **Clean** button. FreeMyMac does the op
 | Uncertain matches                | Ticked "to be thorough"          | **Never ticked**: you decide                                     |
 
 ## 🚀 Features
+
+### Your Mac at a glance
+
+Home opens on what matters: how much space you can safely get back, and where it comes from. Below it, a dashboard keeps the key numbers in view: **free space**, **installed apps**, **apps you probably don't need** and **active startup items**. Shortcuts take you straight to the next step: review suggestions, clean up, scan the disk, uninstall apps, manage startup items or read the log.
+
+<p align="center">
+  <img src=".github/assets/dashboard.webp" alt="The home dashboard: KPIs for free space, apps, unneeded apps and startup items, with shortcuts to every action" width="100%">
+</p>
 
 ### Uninstall apps, leftovers included
 
@@ -78,6 +86,7 @@ App caches, Xcode build data and simulators, old installers in Downloads, logs, 
 - **Startup items**: login items, background agents and system services, turned off with `launchctl` and back on at any time. The file stays in place.
 - **Activity log**: every scan, simulation and real action, newest first.
 - **English and French**, switchable in Settings.
+- **A sidebar that stays out of the way**: a floating glass rail with one icon per screen. Hover for the name, or jump with <kbd>⌘1</kbd>–<kbd>⌘7</kbd>.
 - **A TV-style interface**: a dark, focus-driven UI inspired by Apple TV, fully keyboard-navigable.
 
 ## 🛡 Safety first
@@ -174,8 +183,8 @@ cargo run --example disk     # disk tree and categories
 
 ```
 src/                 React interface
-  screens/           Home, Applications, Disk, Cleanup, Startup, Log, Settings
-  components/        TV-style cards, sheets, disk explorer
+  screens/           Home (dashboard), Applications, Disk, Cleanup, Startup, Log, Settings
+  components/        sidebar, dashboard tiles, TV-style cards, sheets, disk explorer
   i18n/              English and French (French source text, English dictionary)
   lib/api.ts         typed client (Tauri, or demo data in a browser)
   bindings/          types generated from Rust
