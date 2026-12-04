@@ -72,7 +72,7 @@ export function Startup() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 text-[17px] font-semibold text-white">
                         {i.name}
-                        {i.scope === 'system' && (
+                        {i.kind === 'launchDaemon' && (
                           <Pill tone="warn">
                             <span className="inline-flex items-center gap-1"><Lock size={11} /> {t('Mot de passe admin')}</span>
                           </Pill>

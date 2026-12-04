@@ -35,7 +35,7 @@ pub struct AppState {
     /// Dernière analyse de nettoyage : seuls ses éléments peuvent être nettoyés.
     pub cleanup_cache: Mutex<Vec<model::CleanupCategory>>,
     /// Désinstallations préparées, en attente de confirmation.
-    pub uninstalls: Mutex<HashMap<String, model::UninstallPreview>>,
+    pub uninstalls: Mutex<HashMap<String, (chrono::DateTime<chrono::Utc>, model::UninstallPreview)>>,
 }
 
 /// L'app s'appelait BroomMyMac (`app.broommymac`) : on reprend son journal,
@@ -66,6 +66,8 @@ pub fn run() {
             }
             let data_dir = app.path().app_data_dir()?;
             migrate_old_data_dir(&data_dir);
+            // Ancien cache d'icônes : il a pu recevoir des copies d'images hors des apps.
+            let _ = std::fs::remove_dir_all(data_dir.join("icons"));
             std::fs::create_dir_all(&data_dir)?;
             let home = app.path().home_dir()?;
             let settings_path = data_dir.join("settings.json");

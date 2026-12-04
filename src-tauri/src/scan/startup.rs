@@ -52,8 +52,8 @@ fn owner<'a>(program: Option<&str>, label: &str, apps: &'a [AppInfo]) -> Option<
 
 pub fn list(home: &Path, apps: &[AppInfo]) -> Vec<StartupItem> {
     let uid = unsafe { libc::getuid() };
-    let user_disabled = run("launchctl", &["print-disabled", &format!("gui/{uid}")]).map(|t| parse_disabled(&t)).unwrap_or_default();
-    let sys_disabled = run("launchctl", &["print-disabled", "system"]).map(|t| parse_disabled(&t)).unwrap_or_default();
+    let user_disabled = run("/bin/launchctl", &["print-disabled", &format!("gui/{uid}")]).map(|t| parse_disabled(&t)).unwrap_or_default();
+    let sys_disabled = run("/bin/launchctl", &["print-disabled", "system"]).map(|t| parse_disabled(&t)).unwrap_or_default();
 
     let dirs: [(PathBuf, StartupKind, StartupScope); 3] = [
         (home.join("Library/LaunchAgents"), StartupKind::LaunchAgent, StartupScope::User),

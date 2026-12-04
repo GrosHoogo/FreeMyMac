@@ -44,7 +44,7 @@ pub fn spotlight(paths: &[PathBuf]) -> Vec<SpotlightDates> {
             .collect();
         args.extend(chunk.iter().map(|p| p.to_string_lossy().into_owned()));
         let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-        let parsed = run("mdls", &refs).and_then(|raw| parse_mdls(&raw, chunk.len()));
+        let parsed = run("/usr/bin/mdls", &refs).and_then(|raw| parse_mdls(&raw, chunk.len()));
         out.extend(parsed.unwrap_or_else(|| vec![SpotlightDates::default(); chunk.len()]));
     }
     out

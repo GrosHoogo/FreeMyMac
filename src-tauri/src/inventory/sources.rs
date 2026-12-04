@@ -58,7 +58,7 @@ pub fn pkg_apps(receipts_dir: &Path) -> HashMap<PathBuf, (String, Option<DateTim
         })
         .collect();
 
-    let lists = par_map(&receipts, |(id, _, _)| run("pkgutil", &["--only-dirs", "--files", id]));
+    let lists = par_map(&receipts, |(id, _, _)| run("/usr/sbin/pkgutil", &["--only-dirs", "--files", id]));
     let mut out = HashMap::new();
     for ((id, prefix, date), files) in receipts.iter().zip(lists) {
         for line in files.unwrap_or_default().lines() {
@@ -78,7 +78,7 @@ pub fn is_app_store(app: &Path) -> bool {
 /// Éditeur d'après la signature de code. `None` pour les apps du Mac App Store
 /// (signées par Apple au nom de l'éditeur) ou non signées.
 pub fn publisher_from_signature(app: &Path) -> Option<String> {
-    let out = std::process::Command::new("codesign")
+    let out = std::process::Command::new("/usr/bin/codesign")
         .args(["-dv", "--verbose=2"])
         .arg(app)
         .output()

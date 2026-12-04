@@ -3,14 +3,28 @@
 
 use std::fs;
 use std::hash::{Hash, Hasher};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
+/// Le fichier d'icône déclaré par l'app, s'il reste DANS son dossier Resources.
+/// `CFBundleIconFile` vient d'un fichier que n'importe quel programme peut écrire :
+/// on n'accepte qu'un nom simple, et on vérifie la cible réelle (liens résolus).
+/// Sinon, une fausse app pourrait faire lire (avec l'accès complet au disque de
+/// FreeMyMac) une image protégée et en récupérer la copie dans le cache.
 fn icns_path(bundle: &Path, icon_file: Option<&str>) -> Option<PathBuf> {
+    let name = Path::new(icon_file?);
+    let mut parts = name.components();
+    if !matches!((parts.next(), parts.next()), (Some(Component::Normal(_)), None)) {
+        return None; // chemin absolu, « .. » ou sous-dossier
+    }
     let res = bundle.join("Contents/Resources");
-    let f = icon_file?;
-    let p = res.join(f);
+    let p = res.join(name);
     let p = if p.extension().is_none() { p.with_extension("icns") } else { p };
-    p.is_file().then_some(p)
+    if !p.extension().is_some_and(|e| e.eq_ignore_ascii_case("icns") || e.eq_ignore_ascii_case("png")) {
+        return None;
+    }
+    let real = p.canonicalize().ok()?;
+    let root = res.canonicalize().ok()?;
+    (real.starts_with(&root) && real.is_file()).then_some(real)
 }
 
 /// Icône des apps récentes rangée dans Assets.car (`CFBundleIconName`) : on demande
@@ -25,7 +39,7 @@ function run(argv) {
 }"#;
 
 fn sips(src: &Path, args: &[&str], out: &Path) -> bool {
-    std::process::Command::new("sips")
+    std::process::Command::new("/usr/bin/sips")
         .args(args)
         .arg(src)
         .arg("--out")
@@ -54,7 +68,7 @@ pub fn icon_for(bundle: &Path, icon_file: Option<&str>, cache: &Path) -> (Option
         let ok = match &icns {
             Some(icns) => sips(icns, &["-s", "format", "png", "-Z", "256"], &png),
             None => {
-                let done = std::process::Command::new("osascript")
+                let done = std::process::Command::new("/usr/bin/osascript")
                     .args(["-l", "JavaScript", "-e", JXA_ICON])
                     .arg(bundle)
                     .arg(&png)
@@ -142,6 +156,25 @@ pub fn dominant_color(bmp: &[u8]) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn icon_file_cannot_escape_the_bundle() {
+        let t = tempfile::tempdir().unwrap();
+        let app = t.path().join("X.app");
+        let res = app.join("Contents/Resources");
+        fs::create_dir_all(res.join("sub")).unwrap();
+        fs::write(res.join("AppIcon.icns"), b"x").unwrap();
+        fs::write(res.join("sub/AppIcon.icns"), b"x").unwrap();
+        fs::write(res.join("notes.txt"), b"x").unwrap();
+        fs::write(t.path().join("secret.icns"), b"x").unwrap();
+        std::os::unix::fs::symlink(t.path().join("secret.icns"), res.join("link.icns")).unwrap();
+        assert!(icns_path(&app, Some("AppIcon")).is_some());
+        assert!(icns_path(&app, Some("AppIcon.icns")).is_some());
+        let abs = t.path().join("secret.icns");
+        for bad in ["../../../secret.icns", abs.to_str().unwrap(), "sub/AppIcon.icns", "link.icns", "notes.txt", ".."] {
+            assert!(icns_path(&app, Some(bad)).is_none(), "aurait dû refuser {bad}");
+        }
+    }
 
     /// BMP 24 bits de 2×2 pixels.
     fn bmp(pixels: [[u8; 3]; 4]) -> Vec<u8> {

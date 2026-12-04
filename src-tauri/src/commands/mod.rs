@@ -31,6 +31,14 @@ pub(crate) fn needs_admin(path: &Path) -> bool {
     !writable(parent) || (path.symlink_metadata().is_ok_and(|m| m.is_dir()) && !writable(path))
 }
 
+/// Durée de validité d'un aperçu : au-delà, le disque a pu changer, il faut le refaire.
+pub(crate) const PLAN_TTL: chrono::TimeDelta = chrono::TimeDelta::minutes(30);
+
+/// Vrai si un aperçu préparé à `created` est encore utilisable.
+pub(crate) fn fresh(created: chrono::DateTime<chrono::Utc>) -> bool {
+    chrono::Utc::now() - created < PLAN_TTL
+}
+
 /// Exécute un plan avec le mode simulation en vigueur. Seul chemin vers l'executor.
 pub(crate) fn run_plan(st: &AppState, plan: &ActionPlan) -> ExecutionReport {
     let dry_run = st.settings.lock().unwrap().dry_run;
@@ -223,5 +231,8 @@ pub fn get_plan(state: State<'_, AppState>, plan_id: String) -> CmdResult<Action
 #[tauri::command]
 pub fn execute_plan(state: State<'_, AppState>, plan_id: String) -> CmdResult<ExecutionReport> {
     let plan = state.plans.lock().unwrap().remove(&plan_id).ok_or(crate::i18n::tr("plan introuvable ou déjà exécuté"))?;
+    if !fresh(plan.created_at) {
+        return Err(crate::i18n::tr("aperçu expiré : préparez-le de nouveau").into());
+    }
     Ok(run_plan(&state, &plan))
 }

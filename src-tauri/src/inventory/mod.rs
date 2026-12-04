@@ -13,6 +13,10 @@ use crate::scan::{allocated_size, hash_color, normalize, par_map};
 pub mod bundles;
 pub mod games;
 pub mod icons;
+
+/// Cache des icônes (dossier de données). « icons2 » : l'ancien cache « icons »,
+/// rempli avant le contrôle du chemin des icônes, est supprimé au démarrage.
+pub const ICON_CACHE: &str = "icons2";
 pub mod sources;
 pub mod usage;
 
@@ -53,7 +57,7 @@ pub fn scan(ctx: &Ctx, cb: &Progress) -> Vec<AppInfo> {
 
     let total = apps_b.len() as u32;
     let done = AtomicU32::new(0);
-    let icon_cache = ctx.data_dir.join("icons");
+    let icon_cache = ctx.data_dir.join(ICON_CACHE);
     let items: Vec<(&bundles::Bundle, &usage::SpotlightDates)> = apps_b.iter().zip(spot.iter()).collect();
 
     let mut apps: Vec<AppInfo> = par_map(&items, |(b, sd)| {

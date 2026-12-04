@@ -201,12 +201,18 @@ fn privileged_script(ops: &[PrivilegedOp]) -> String {
     let mut lines = Vec::new();
     for (i, op) in ops.iter().enumerate() {
         let cmd = match op {
-            PrivilegedOp::MoveToTrash { path, dest } => format!(
-                "/bin/mv -n {} {} && [ -e {} ]",
-                shell_quote(&path.to_string_lossy()),
-                shell_quote(&dest.to_string_lossy()),
-                shell_quote(&dest.to_string_lossy())
-            ),
+            // La Corbeille appartient à l'utilisateur : un autre programme a pu y
+            // glisser un lien pendant la demande de mot de passe. On revérifie donc,
+            // en root et juste avant `mv`, que la Corbeille est un vrai dossier et que
+            // la destination n'existe pas ; et après, que ce n'est pas un lien.
+            PrivilegedOp::MoveToTrash { path, dest } => {
+                let src = shell_quote(&path.to_string_lossy());
+                let d = shell_quote(&dest.to_string_lossy());
+                let trash = shell_quote(&dest.parent().unwrap_or(Path::new("/nonexistent")).to_string_lossy());
+                format!(
+                    "[ -d {trash} ] && [ ! -L {trash} ] && [ ! -e {d} ] && [ ! -L {d} ] && /bin/mv -n -- {src} {d} && [ -e {d} ] && [ ! -L {d} ]"
+                )
+            }
             PrivilegedOp::SystemService { plist, label, enabled } => {
                 let service = shell_quote(&format!("system/{label}"));
                 if *enabled {
@@ -289,7 +295,9 @@ mod tests {
             PrivilegedOp::SystemService { plist: "/Library/LaunchDaemons/a.plist".into(), label: "com.a; rm -rf /".into(), enabled: false },
         ];
         let s = privileged_script(&ops);
-        assert!(s.contains("/bin/mv -n '/Library/It'\\''s here' '/Users/u/.Trash/It'\\''s here'"));
+        assert!(s.contains("/bin/mv -n -- '/Library/It'\\''s here' '/Users/u/.Trash/It'\\''s here'"), "{s}");
+        assert!(s.contains("[ ! -L '/Users/u/.Trash' ]"), "{s}");
+        assert!(s.contains("[ ! -L '/Users/u/.Trash/It'\\''s here' ] && /bin/mv"), "{s}");
         assert!(s.contains("disable 'system/com.a; rm -rf /'"), "{s}");
         assert!(s.contains("echo 'ok 1'"));
         // Même contenu une fois passé par AppleScript : guillemets et barres échappés.

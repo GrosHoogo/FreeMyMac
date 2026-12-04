@@ -37,6 +37,34 @@ const SYSTEM_SUBTREES: &[(&str, &str)] = &[
     ("/library/keychains", "trousseaux"),
     ("/library/security", "sécurité"),
     ("/opt/homebrew", "géré par Homebrew (utiliser brew)"),
+    ("/var/vm", "mémoire virtuelle"),
+    ("/private/var/vm", "mémoire virtuelle"),
+    ("/var/root", "compte root"),
+    ("/private/var/root", "compte root"),
+    ("/var/protected", "données protégées du système"),
+    ("/private/var/protected", "données protégées du système"),
+    ("/library/preferences/systemconfiguration", "configuration réseau"),
+    ("/library/managed preferences", "réglages gérés par l'organisation (MDM)"),
+    ("/library/updates", "mises à jour macOS"),
+    ("/library/configurationprofiles", "profils de configuration"),
+];
+
+/// Seuls dossiers où une mise à la Corbeille en administrateur est permise :
+/// ceux que la désinstallation et le nettoyage utilisent réellement. Tout le
+/// reste du système est refusé, même s'il manque dans les listes ci-dessus.
+const ADMIN_TRASH_ROOTS: &[&str] = &[
+    "/applications",
+    "/library/application support",
+    "/library/caches",
+    "/library/logs",
+    "/library/preferences",
+    "/library/launchagents",
+    "/library/launchdaemons",
+    "/library/privilegedhelpertools",
+    "/library/internet plug-ins",
+    "/library/audio/plug-ins",
+    "/library/screen savers",
+    "/users/shared",
 ];
 
 /// Dossiers qui ne doivent jamais être supprimés eux-mêmes (leur contenu peut l'être).
@@ -100,6 +128,7 @@ const HOME_EXACT: &[&str] = &[
 pub struct Guard {
     subtrees: Vec<(String, &'static str)>,
     exact: Vec<String>,
+    admin_roots: Vec<String>,
 }
 
 /// Normalisation lexicale : chemin absolu, sans `..`, sans `.`.
@@ -128,7 +157,7 @@ fn key(path: &Path) -> String {
 
 impl Guard {
     pub fn new(home: &Path, app_data_dir: &Path) -> Self {
-        let mut g = Guard { subtrees: Vec::new(), exact: Vec::new() };
+        let mut g = Guard { subtrees: Vec::new(), exact: Vec::new(), admin_roots: ADMIN_TRASH_ROOTS.iter().map(|s| s.to_string()).collect() };
         for (p, why) in SYSTEM_SUBTREES {
             g.subtrees.push((p.to_string(), why));
         }
@@ -203,6 +232,36 @@ impl Guard {
         Ok(())
     }
 
+    /// Une mise à la Corbeille en administrateur n'est permise que sous les
+    /// dossiers de `ADMIN_TRASH_ROOTS` (forme écrite et forme résolue).
+    pub fn check_admin_target(&self, path: &Path) -> Result<(), Refusal> {
+        let lex = lexical(path)?;
+        let mut forms = vec![lex.clone()];
+        if let (Some(parent), Some(name)) = (lex.parent(), lex.file_name())
+            && let Ok(p) = parent.canonicalize()
+        {
+            forms.push(p.join(name));
+        }
+        let inside = |p: &PathBuf| {
+            let k = key(p);
+            self.admin_roots.iter().any(|r| k.starts_with(&format!("{r}/")))
+        };
+        if forms.iter().all(inside) {
+            Ok(())
+        } else {
+            Err(refuse(trf("emplacement système non pris en charge : {path}", &[("path", &path.display())])))
+        }
+    }
+
+    /// Tests : autorise un dossier temporaire comme s'il était un dossier système permis.
+    #[cfg(test)]
+    pub fn allow_admin_root(&mut self, dir: &Path) {
+        self.admin_roots.push(key(dir));
+        if let Ok(c) = dir.canonicalize() {
+            self.admin_roots.push(key(&c));
+        }
+    }
+
     pub fn check_action(&self, action: &PlannedAction) -> Result<(), Refusal> {
         if let Some(id) = &action.bundle_id {
             if let Some(why) = protection_for_bundle(id) {
@@ -243,6 +302,14 @@ mod tests {
             "/System/Applications/Utilities/Terminal.app",
             "/Applications/Utilities",
             "/opt/homebrew/Cellar/wget",
+            "/Library/Preferences/SystemConfiguration",
+            "/Library/Preferences/SystemConfiguration/preferences.plist",
+            "/private/var/vm/sleepimage",
+            "/var/vm/swapfile0",
+            "/private/var/root/.ssh",
+            "/private/var/protected",
+            "/Library/Managed Preferences",
+            "/Library/Updates",
         ] {
             assert!(refused(p), "aurait dû refuser {p}");
         }
@@ -316,6 +383,30 @@ mod tests {
             argument: None,
         };
         assert!(guard().check_action(&a).is_err());
+    }
+
+    #[test]
+    fn admin_moves_only_under_known_system_folders() {
+        let g = guard();
+        for ok in [
+            "/Applications/Figma.app",
+            "/Library/Application Support/Figma",
+            "/Library/LaunchDaemons/com.docker.vmnetd.plist",
+            "/Library/PrivilegedHelperTools/com.docker.vmnetd",
+            "/Users/Shared/Figma",
+        ] {
+            assert!(g.check_admin_target(Path::new(ok)).is_ok(), "aurait dû autoriser {ok}");
+        }
+        for bad in [
+            "/private/var/log/system.log",
+            "/private/var/folders/xy/abc",
+            "/Library/Printers/Foo",
+            "/Library/Application Support",
+            "/Users/test/Library/Caches/x",
+            "/Volumes/Disk/x",
+        ] {
+            assert!(g.check_admin_target(Path::new(bad)).is_err(), "aurait dû refuser {bad}");
+        }
     }
 
     #[cfg(unix)]

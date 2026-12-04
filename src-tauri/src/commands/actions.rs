@@ -10,7 +10,7 @@ use tauri::AppHandle;
 use super::{CmdResult, blocking, needs_admin, run_plan};
 use crate::model::{
     ActionKind, ActionOutcome, ActionPlan, AppInfo, AppSource, ExecutionReport, OutcomeStatus, PlannedAction, RefusedApp,
-    StartupChange, StartupScope, UninstallMethod, UninstallPreview, UninstallTarget,
+    StartupChange, StartupKind, StartupScope, UninstallMethod, UninstallPreview, UninstallTarget,
 };
 
 fn action(kind: ActionKind, target: &str, size: Option<u64>, reason: &str, admin: bool) -> PlannedAction {
@@ -73,7 +73,9 @@ pub async fn prepare_uninstall(app: AppHandle, app_ids: Vec<String>) -> CmdResul
             })
             .collect();
         let preview = UninstallPreview { plan_id: uuid::Uuid::new_v4().to_string(), targets, refused };
-        st.uninstalls.lock().unwrap().insert(preview.plan_id.clone(), preview.clone());
+        let mut pending = st.uninstalls.lock().unwrap();
+        pending.retain(|_, (at, _)| super::fresh(*at));
+        pending.insert(preview.plan_id.clone(), (chrono::Utc::now(), preview.clone()));
         preview
     })
     .await
@@ -118,7 +120,10 @@ pub fn uninstall_actions(preview: &UninstallPreview, leftover_ids: &[String]) ->
 #[tauri::command]
 pub async fn execute_uninstall(app: AppHandle, plan_id: String, leftover_ids: Vec<String>) -> CmdResult<ExecutionReport> {
     blocking(&app, move |_, st| {
-        let preview = st.uninstalls.lock().unwrap().remove(&plan_id).ok_or(tr("plan introuvable ou déjà exécuté"))?;
+        let (at, preview) = st.uninstalls.lock().unwrap().remove(&plan_id).ok_or(tr("plan introuvable ou déjà exécuté"))?;
+        if !super::fresh(at) {
+            return Err(tr("aperçu expiré : préparez-le de nouveau").into());
+        }
         let (actions, manual) = uninstall_actions(&preview, &leftover_ids);
         let names: Vec<&str> = preview.targets.iter().map(|t| t.app.name.as_str()).collect();
         let plan = ActionPlan::new(format!("Désinstallation : {}", names.join(", ")), actions);
@@ -183,7 +188,10 @@ pub async fn set_startup_enabled(app: AppHandle, id: String, enabled: bool) -> C
             &item.path,
             None,
             if enabled { "réactivé au démarrage" } else { "désactivé au démarrage" },
-            item.scope == StartupScope::System,
+            // Seuls les LaunchDaemons vivent dans le domaine `system` (droits administrateur).
+            // Les agents de /Library/LaunchAgents tournent dans la session de l'utilisateur :
+            // ils se règlent dans `gui/<uid>`, comme ceux de ~/Library/LaunchAgents.
+            item.scope == StartupScope::System && item.kind == StartupKind::LaunchDaemon,
         );
         a.argument = launchd_label(path);
         let report = run_plan(st, &ActionPlan::new(format!("Démarrage : {}", item.name), vec![a]));

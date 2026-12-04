@@ -73,6 +73,8 @@ fn check_kind(ctx: &Exec, a: &PlannedAction) -> Result<(), String> {
                 return Err(tr("un service se règle par son fichier .plist").into());
             }
         }
+        // En administrateur, seulement sous les dossiers système prévus (liste blanche).
+        ActionKind::MoveToTrash if a.needs_admin => ctx.guard.check_admin_target(target).map_err(|r| r.0)?,
         ActionKind::MoveToTrash => {}
     }
     ctx.guard.check_action(a).map_err(|r| r.0)
@@ -501,7 +503,8 @@ mod tests {
 
     #[test]
     fn admin_actions_share_one_password_prompt() {
-        let e = env();
+        let mut e = env();
+        e.guard.allow_admin_root(&e.home);
         let cache = e.home.join("Library/Caches/com.figma.Desktop");
         let agent = e.home.join("Library/LaunchAgents/com.figma.agent.plist");
         let mut a = trash(&cache, 7);
@@ -519,6 +522,7 @@ mod tests {
     fn cancelled_password_fails_only_admin_actions() {
         let mut e = env();
         e.platform.admin_ok = false;
+        e.guard.allow_admin_root(&e.home);
         let cache = e.home.join("Library/Caches/com.figma.Desktop");
         let mut a = trash(&cache, 7);
         a.needs_admin = true;
@@ -541,6 +545,18 @@ mod tests {
         let r = e.run(&ActionPlan::new("t", vec![a, b]), false);
         assert!(r.outcomes.iter().all(|o| o.status == OutcomeStatus::Refused));
         assert!(e.platform.calls.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn admin_trash_outside_known_system_folders_is_refused() {
+        let e = env();
+        let cache = e.home.join("Library/Caches/com.figma.Desktop");
+        let mut a = trash(&cache, 7);
+        a.needs_admin = true;
+        let r = e.run(&ActionPlan::new("t", vec![a]), false);
+        assert_eq!(r.outcomes[0].status, OutcomeStatus::Refused);
+        assert!(cache.exists());
+        assert!(e.platform.calls.lock().unwrap().is_empty(), "aucune demande de mot de passe");
     }
 
     #[test]

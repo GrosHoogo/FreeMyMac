@@ -222,7 +222,26 @@ pub fn disk_plan_trash(state: State<'_, AppState>, paths: Vec<String>) -> CmdRes
     for path in without_nested(paths.into_iter().map(PathBuf::from).collect()) {
         let shown = path.display().to_string();
         let size = relative(&d.root, &path).and_then(|r| tree.find(&r)).map(|n| n.size);
-        if let Err(r) = state.guard.check_path(&path) {
+        // Une app choisie ici garde la protection des apps (Safari, Xcode CLT…).
+        let bundle_id = path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("app"))
+            .then(|| crate::inventory::bundles::read_bundle(&path).and_then(|b| b.bundle_id))
+            .flatten();
+        let action = PlannedAction {
+            id: uuid::Uuid::new_v4().to_string(),
+            kind: ActionKind::MoveToTrash,
+            target: shown.clone(),
+            bundle_id,
+            size_bytes: size,
+            reason: "choisi dans l'explorateur du disque".into(),
+            needs_admin: needs_admin(&path),
+            argument: None,
+        };
+        let verdict = state.guard.check_action(&action).and_then(|()| {
+            if action.needs_admin { state.guard.check_admin_target(&path) } else { Ok(()) }
+        });
+        if let Err(r) = verdict {
             refused.push(RefusedPath { path: shown, reason: r.0 });
             continue;
         }
@@ -230,22 +249,15 @@ pub fn disk_plan_trash(state: State<'_, AppState>, paths: Vec<String>) -> CmdRes
             refused.push(RefusedPath { path: shown, reason: tr("introuvable (déjà supprimé ?)").into() });
             continue;
         }
-        actions.push(PlannedAction {
-            id: uuid::Uuid::new_v4().to_string(),
-            kind: ActionKind::MoveToTrash,
-            target: shown,
-            bundle_id: None,
-            size_bytes: size,
-            reason: "choisi dans l'explorateur du disque".into(),
-            needs_admin: needs_admin(&path),
-            argument: None,
-        });
+        actions.push(action);
     }
     drop(d);
     let total_bytes = actions.iter().filter_map(|a| a.size_bytes).sum();
     let plan = ActionPlan::new("Mise à la Corbeille depuis le disque", actions.clone());
     let plan_id = plan.id.clone();
-    state.plans.lock().unwrap().insert(plan_id.clone(), plan);
+    let mut plans = state.plans.lock().unwrap();
+    plans.retain(|_, p| super::fresh(p.created_at));
+    plans.insert(plan_id.clone(), plan);
     Ok(TrashPreview { plan_id, actions, refused, total_bytes })
 }
 
@@ -286,7 +298,7 @@ pub fn reveal_in_finder(path: String) -> CmdResult<()> {
     if !p.is_absolute() || p.symlink_metadata().is_err() {
         return Err(tr("élément introuvable").into());
     }
-    std::process::Command::new("open").arg("-R").arg(p).spawn().map_err(|e| e.to_string())?;
+    std::process::Command::new("/usr/bin/open").arg("-R").arg(p).spawn().map_err(|e| e.to_string())?;
     Ok(())
 }
 
@@ -294,7 +306,7 @@ pub fn reveal_in_finder(path: String) -> CmdResult<()> {
 /// FreeMyMac ne peut pas s'accorder l'accès lui-même : c'est à l'utilisateur de cocher.
 #[tauri::command]
 pub fn open_full_disk_access_settings() -> CmdResult<()> {
-    std::process::Command::new("open")
+    std::process::Command::new("/usr/bin/open")
         .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
         .spawn()
         .map_err(|e| e.to_string())?;

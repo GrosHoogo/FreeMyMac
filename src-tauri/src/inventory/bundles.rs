@@ -57,7 +57,7 @@ pub fn read_bundle(path: &Path) -> Option<Bundle> {
     // acceptés par macOS : on repasse alors par `plutil`, qui écrit sur la sortie standard.
     let info = plist::Value::from_file(&plist_path).ok().or_else(|| {
         let p = plist_path.to_string_lossy();
-        let json = crate::scan::run("plutil", &["-convert", "json", "-o", "-", &p])?;
+        let json = crate::scan::run("/usr/bin/plutil", &["-convert", "json", "-o", "-", &p])?;
         plist::Value::from_reader(std::io::Cursor::new(json_to_xml_plist(&json)?)).ok()
     });
     let d = info.as_ref().and_then(|v| v.as_dictionary());
