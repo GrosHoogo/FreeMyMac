@@ -3,12 +3,13 @@
 </p>
 
 <p align="center">
-  <b>The Mac cleaner that shows you everything before it touches anything.</b><br>
+  <b>The free, open-source Mac cleaner that shows you everything before it touches anything.</b><br>
   See what fills your disk, uninstall apps with their leftovers and clear the junk you don't need,<br>
   with a preview, a simulation mode and the Trash as a safety net.
 </p>
 
 <p align="center">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
   <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-000000?style=flat-square&logo=apple&logoColor=white">
   <img alt="100% local" src="https://img.shields.io/badge/100%25-local-2ea44f?style=flat-square">
   <img alt="No telemetry" src="https://img.shields.io/badge/telemetry-none-2ea44f?style=flat-square">
@@ -190,6 +191,10 @@ src-tauri/src/
 ## 🤝 Contributing
 
 Issues and pull requests are welcome. Before opening a PR, please run `npm test`, `npm run test:rust` and `npm run lint`. Any change that can delete files must go through the safety guard and come with a test.
+
+## 📄 License
+
+FreeMyMac is released under the [MIT License](LICENSE). Use it, fork it, ship it.
 
 <br>
 
