@@ -19,12 +19,9 @@ export type Sheet =
   | { type: 'cleanup'; categoryId: string }
   | null
 
-export const DEFAULT_ACCENT = '#3B5BDB'
-
 type State = {
   screen: Screen
   sheet: Sheet
-  accent: string
   apps: AppInfo[]
   disk: DiskUsage | null
   cleanup: CleanupCategory[]
@@ -48,7 +45,6 @@ type State = {
   go: (s: Screen) => void
   open: (s: Sheet) => void
   close: () => void
-  setAccent: (hex: string | null | undefined) => void
   toggleSelected: (id: string) => void
   clearSelection: () => void
   setSettings: (s: Settings) => void
@@ -59,7 +55,6 @@ type State = {
 export const useApp = create<State>((set, get) => ({
   screen: 'home',
   sheet: null,
-  accent: DEFAULT_ACCENT,
   apps: [],
   disk: null,
   cleanup: [],
@@ -115,10 +110,9 @@ export const useApp = create<State>((set, get) => ({
       set({ cleanup: [], cleanupLoading: false })
     }
   },
-  go: (screen) => set({ screen, sheet: null, accent: DEFAULT_ACCENT }),
+  go: (screen) => set({ screen, sheet: null }),
   open: (sheet) => set({ sheet }),
   close: () => set({ sheet: null }),
-  setAccent: (hex) => set({ accent: hex ?? DEFAULT_ACCENT }),
   toggleSelected: (id) =>
     set((s) => {
       const next = new Set(s.selection)

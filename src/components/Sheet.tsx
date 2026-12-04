@@ -55,7 +55,7 @@ export function Sheet({ title, subtitle, onClose, children, footer, width = 'max
         animate={{ y: 0, scale: 1, opacity: 1 }}
         exit={{ y: 30, scale: 0.97, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-        className={`relative flex max-h-full w-full ${width} flex-col overflow-hidden rounded-[32px] border border-white/10 bg-[#16161d]/90 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl`}
+        className={`relative flex max-h-full w-full ${width} flex-col overflow-hidden rounded-[32px] border border-white/10 bg-[#0c1424]/90 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl`}
       >
         <div className="flex items-start justify-between gap-6 px-9 pb-4 pt-8">
           <div className="min-w-0">

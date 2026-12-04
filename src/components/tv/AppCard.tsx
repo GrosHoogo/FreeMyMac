@@ -1,5 +1,6 @@
 import { Check, Lock } from 'lucide-react'
 import type { AppInfo } from '../../bindings/AppInfo'
+import { BRAND_GLOW } from '../../lib/brand'
 import { shade } from '../../lib/color'
 import { formatBytes } from '../../lib/format'
 import { useApp } from '../../store/app'
@@ -18,12 +19,10 @@ export function AppCard({ app, meta, size = 'lg' }: Props) {
   const open = useApp((s) => s.open)
   const toggle = useApp((s) => s.toggleSelected)
   const selected = useApp((s) => s.selection.has(app.id))
-  const accent = app.accentColor ?? '#64748B'
   const dims = size === 'lg' ? 'w-[300px] h-[188px]' : 'w-[240px] h-[150px]'
 
   return (
     <FocusCard
-      accent={accent}
       label={`${app.name}, ${formatBytes(app.sizeBytes)}`}
       className={dims}
       onActivate={() => open({ type: 'app', appId: app.id })}
@@ -38,7 +37,7 @@ export function AppCard({ app, meta, size = 'lg' }: Props) {
       <div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(120% 90% at 30% 10%, ${shade(accent, -0.05)} 0%, ${shade(accent, -0.55)} 60%, ${shade(accent, -0.8)} 100%)`,
+          background: `radial-gradient(120% 90% at 30% 10%, ${shade(BRAND_GLOW, -0.05)} 0%, ${shade(BRAND_GLOW, -0.55)} 60%, ${shade(BRAND_GLOW, -0.8)} 100%)`,
         }}
       />
       <div className="absolute inset-0 grid place-items-center">

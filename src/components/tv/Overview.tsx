@@ -21,6 +21,7 @@ import { api } from '../../lib/api'
 import { formatBytes, formatRelative } from '../../lib/format'
 import type { Suggestion } from '../../lib/insights'
 import { useApp } from '../../store/app'
+import { BRAND } from '../../lib/brand'
 import { locale, plural, t } from '../../i18n'
 
 const rise = (i: number) => ({
@@ -148,7 +149,7 @@ export function Overview({ sugg, cleanupPart }: { sugg: Suggestion[]; cleanupPar
         <Kpi
           i={0}
           icon={HardDrive}
-          tint="from-violet-400 to-fuchsia-500"
+          tint={BRAND}
           label={t('Espace libre')}
           value={disk ? formatBytes(disk.freeBytes) : '—'}
           meter={usedPct}
@@ -157,7 +158,7 @@ export function Overview({ sugg, cleanupPart }: { sugg: Suggestion[]; cleanupPar
         <Kpi
           i={1}
           icon={LayoutGrid}
-          tint="from-blue-400 to-cyan-500"
+          tint={BRAND}
           label={t('Applications')}
           value={apps.length.toLocaleString(locale())}
           detail={t('{size} sur le disque', { size: formatBytes(appsSize) })}
@@ -165,7 +166,7 @@ export function Overview({ sugg, cleanupPart }: { sugg: Suggestion[]; cleanupPar
         <Kpi
           i={2}
           icon={Wand2}
-          tint="from-amber-400 to-orange-600"
+          tint={BRAND}
           label={t('Probablement inutiles')}
           value={sugg.length.toLocaleString(locale())}
           detail={sugg.length ? t('{size} à récupérer', { size: formatBytes(suggSize) }) : t('Tout semble utilisé')}
@@ -173,7 +174,7 @@ export function Overview({ sugg, cleanupPart }: { sugg: Suggestion[]; cleanupPar
         <Kpi
           i={3}
           icon={Rocket}
-          tint="from-emerald-400 to-green-600"
+          tint={BRAND}
           label={t('Au démarrage')}
           value={startup ? startupOn.toLocaleString(locale()) : '—'}
           meter={startup && startup.length ? startupOn / startup.length : undefined}
@@ -186,7 +187,7 @@ export function Overview({ sugg, cleanupPart }: { sugg: Suggestion[]; cleanupPar
         <Shortcut
           i={4}
           icon={Wand2}
-          tint="from-amber-400 to-orange-600"
+          tint={BRAND}
           title={t('Examiner les suggestions')}
           detail={plural(sugg.length, '{n} app à revoir', '{n} apps à revoir')}
           onClick={() => open({ type: 'suggestions' })}
@@ -194,7 +195,7 @@ export function Overview({ sugg, cleanupPart }: { sugg: Suggestion[]; cleanupPar
         <Shortcut
           i={5}
           icon={Sparkles}
-          tint="from-emerald-400 to-green-600"
+          tint={BRAND}
           title={t('Nettoyer le système')}
           detail={cleanupLoading ? t('Analyse en cours…') : t('{size} sans risque', { size: formatBytes(cleanupPart) })}
           onClick={() => go('cleanup')}
@@ -202,7 +203,7 @@ export function Overview({ sugg, cleanupPart }: { sugg: Suggestion[]; cleanupPar
         <Shortcut
           i={6}
           icon={HardDrive}
-          tint="from-violet-400 to-fuchsia-500"
+          tint={BRAND}
           title={t('Analyser le disque')}
           detail={t('Voir où va chaque gigaoctet')}
           onClick={() => go('disk')}
@@ -210,7 +211,7 @@ export function Overview({ sugg, cleanupPart }: { sugg: Suggestion[]; cleanupPar
         <Shortcut
           i={7}
           icon={Trash2}
-          tint="from-rose-400 to-red-600"
+          tint={BRAND}
           title={t('Désinstaller des apps')}
           detail={t('Avec leurs fichiers restants')}
           onClick={() => go('apps')}
@@ -218,7 +219,7 @@ export function Overview({ sugg, cleanupPart }: { sugg: Suggestion[]; cleanupPar
         <Shortcut
           i={8}
           icon={Rocket}
-          tint="from-sky-400 to-indigo-500"
+          tint={BRAND}
           title={t('Éléments au démarrage')}
           detail={t('Accélérer l’ouverture de session')}
           onClick={() => go('startup')}
@@ -227,7 +228,7 @@ export function Overview({ sugg, cleanupPart }: { sugg: Suggestion[]; cleanupPar
           <Shortcut
             i={9}
             icon={ScrollText}
-            tint="from-teal-400 to-sky-600"
+            tint={BRAND}
             title={t('Journal d’activité')}
             detail={lastAction ? t('Dernière action {when}', { when: formatRelative(lastAction) }) : t('Aucune action pour l’instant')}
             onClick={() => go('journal')}
@@ -236,7 +237,7 @@ export function Overview({ sugg, cleanupPart }: { sugg: Suggestion[]; cleanupPar
           <Shortcut
             i={9}
             icon={ShieldCheck}
-            tint="from-teal-400 to-sky-600"
+            tint={BRAND}
             title={t('Accès complet au disque')}
             detail={t('Pour analyser tout le Mac')}
             onClick={openAccess}

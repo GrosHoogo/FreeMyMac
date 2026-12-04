@@ -6,26 +6,27 @@ import { TABS } from '../../lib/labels'
 import { useApp } from '../../store/app'
 import type { Screen } from '../../store/app'
 import { DryRunBadge } from '../ui'
+import { BRAND, BRAND_SHADOW } from '../../lib/brand'
 import { t } from '../../i18n'
 
 /** Largeur réservée à la barre latérale (le contenu est décalé d'autant). */
 export const SIDEBAR_WIDTH = 104
 
-const TAB_STYLE: Record<Screen, { icon: LucideIcon; tint: string }> = {
-  home: { icon: House, tint: 'from-sky-400 to-indigo-500 shadow-indigo-500/40' },
-  apps: { icon: LayoutGrid, tint: 'from-blue-400 to-cyan-500 shadow-cyan-500/40' },
-  disk: { icon: HardDrive, tint: 'from-violet-400 to-fuchsia-500 shadow-fuchsia-500/40' },
-  cleanup: { icon: Sparkles, tint: 'from-emerald-400 to-green-600 shadow-emerald-500/40' },
-  startup: { icon: Rocket, tint: 'from-amber-400 to-orange-600 shadow-orange-500/40' },
-  journal: { icon: ScrollText, tint: 'from-teal-400 to-sky-600 shadow-teal-500/40' },
-  settings: { icon: Settings, tint: 'from-zinc-300 to-zinc-500 shadow-zinc-400/30' },
+const TAB_ICON: Record<Screen, LucideIcon> = {
+  home: House,
+  apps: LayoutGrid,
+  disk: HardDrive,
+  cleanup: Sparkles,
+  startup: Rocket,
+  journal: ScrollText,
+  settings: Settings,
 }
 
 function NavButton({ tab, index }: { tab: (typeof TABS)[number]; index: number }) {
   const screen = useApp((s) => s.screen)
   const go = useApp((s) => s.go)
   const active = screen === tab.id
-  const { icon: Icon, tint } = TAB_STYLE[tab.id]
+  const Icon = TAB_ICON[tab.id]
   return (
     <button
       type="button"
@@ -38,7 +39,7 @@ function NavButton({ tab, index }: { tab: (typeof TABS)[number]; index: number }
       {active && (
         <motion.span
           layoutId="nav-pill"
-          className={`absolute inset-0 rounded-2xl bg-gradient-to-br shadow-lg ${tint}`}
+          className={`absolute inset-0 rounded-2xl bg-gradient-to-br shadow-lg ${BRAND} ${BRAND_SHADOW}`}
           transition={{ type: 'spring', stiffness: 400, damping: 34 }}
         />
       )}

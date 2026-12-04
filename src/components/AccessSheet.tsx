@@ -19,13 +19,13 @@ type Phase = 'intro' | 'waiting' | 'granted'
 function SettingsRowPreview({ highlight }: { highlight: boolean }) {
   return (
     <div className={`flex items-center gap-4 rounded-2xl border px-5 py-3.5 transition-colors ${highlight ? 'border-sky-400/50 bg-sky-400/10' : 'border-white/10 bg-white/[0.04]'}`}>
-      <div className="grid size-9 place-items-center rounded-[10px] bg-gradient-to-br from-sky-400 to-indigo-600">
+      <div className="grid size-9 place-items-center rounded-[10px] bg-gradient-to-br from-sky-300 to-blue-600">
         <HardDrive size={18} className="text-white" />
       </div>
       <span className="flex-1 text-[16px] text-white">FreeMyMac</span>
       <div className="relative h-7 w-12 rounded-full bg-white/20">
         <motion.div
-          className="absolute inset-0 rounded-full bg-[#0a84ff]"
+          className="absolute inset-0 rounded-full bg-blue-500"
           animate={{ opacity: [0, 0, 1, 1, 0] }}
           transition={{ repeat: Infinity, duration: 2.6, times: [0, 0.35, 0.45, 0.85, 1] }}
         />
