@@ -5,7 +5,6 @@ import { formatBytes } from '../lib/format'
 import { useApp } from '../store/app'
 import type { CleanupCategory } from '../types/ui'
 import { t } from '../i18n'
-import { BRAND_GLOW } from '../lib/brand'
 import { Rich } from '../i18n/Rich'
 
 const ICONS: Record<CleanupCategory['icon'], typeof Archive> = {
@@ -53,6 +52,7 @@ export function Cleanup() {
           return (
             <FocusCard
               key={c.id}
+              accent={c.accentColor}
               label={`${c.title}, ${formatBytes(total)}`}
               className="h-[210px] w-full"
               scale={1.05}
@@ -60,7 +60,7 @@ export function Cleanup() {
             >
               <div
                 className="absolute inset-0"
-                style={{ background: `linear-gradient(150deg, ${shade(BRAND_GLOW, -0.35)} 0%, ${shade(BRAND_GLOW, -0.8)} 100%)` }}
+                style={{ background: `linear-gradient(150deg, ${shade(c.accentColor, -0.35)} 0%, ${shade(c.accentColor, -0.8)} 100%)` }}
               />
               <div className="relative flex h-full flex-col p-7">
                 <div className="flex items-start justify-between">

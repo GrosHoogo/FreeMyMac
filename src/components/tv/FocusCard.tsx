@@ -4,8 +4,10 @@
 
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { useRef, useState, type ReactNode } from 'react'
+import { useApp } from '../../store/app'
 
 type Props = {
+  accent?: string | null
   label: string
   className?: string
   children: ReactNode
@@ -17,9 +19,10 @@ type Props = {
   scale?: number
 }
 
-export function FocusCard({ label, className = '', children, below, onActivate, onToggle, scale = 1.08 }: Props) {
+export function FocusCard({ accent, label, className = '', children, below, onActivate, onToggle, scale = 1.08 }: Props) {
   const ref = useRef<HTMLButtonElement>(null)
   const [active, setActive] = useState(false)
+  const setAccent = useApp((s) => s.setAccent)
 
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
@@ -64,6 +67,7 @@ export function FocusCard({ label, className = '', children, below, onActivate, 
           onMouseLeave={resetTilt}
           onFocus={() => {
             setActive(true)
+            if (accent) setAccent(accent)
           }}
           onBlur={() => {
             setActive(false)

@@ -80,7 +80,7 @@ export function HeroBanner({ reclaimable, appsPart, cleanupPart, cleanupLoading,
               initial={{ scaleX: 0 }}
               animate={{ scaleX: pct }}
               transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-sky-300 to-blue-600"
+              className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-amber-300 to-rose-400"
             />
             <motion.div
               initial={{ scaleX: 0 }}

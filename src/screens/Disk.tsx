@@ -34,6 +34,7 @@ function AccessBanner() {
 }
 
 function StorageBar({ summary, onPick }: { summary: DiskSummary; onPick: (path: string) => void }) {
+  const setAccent = useApp((s) => s.setAccent)
   const total = summary.totalBytes || summary.usedBytes || 1
   return (
     <section className="mt-10 rounded-3xl border border-white/10 bg-white/[0.05] p-7 backdrop-blur-xl">
@@ -58,6 +59,7 @@ function StorageBar({ summary, onPick }: { summary: DiskSummary; onPick: (path: 
             title={t('{label} : {size}', { label: c.label, size: formatBytes(c.sizeBytes) })}
             disabled={!c.path}
             onClick={() => c.path && onPick(c.path)}
+            onMouseEnter={() => setAccent(c.color)}
             initial={{ width: 0 }}
             animate={{ width: `${(c.sizeBytes / total) * 100}%` }}
             transition={{ duration: 0.7, delay: i * 0.03, ease: [0.2, 0.8, 0.2, 1] }}
@@ -80,6 +82,7 @@ function StorageBar({ summary, onPick }: { summary: DiskSummary; onPick: (path: 
 }
 
 function Categories({ summary, onPick }: { summary: DiskSummary; onPick: (path: string) => void }) {
+  const setAccent = useApp((s) => s.setAccent)
   const max = Math.max(...summary.categories.map((c) => c.sizeBytes), 1)
   return (
     <section className="mt-6 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.05] backdrop-blur-xl">
@@ -90,6 +93,8 @@ function Categories({ summary, onPick }: { summary: DiskSummary; onPick: (path: 
           data-focusable
           disabled={!c.path}
           onClick={() => c.path && onPick(c.path)}
+          onFocus={() => setAccent(c.color)}
+          onMouseEnter={() => setAccent(c.color)}
           className="flex w-full items-center gap-5 border-b border-white/5 px-7 py-4 text-left outline-none transition-colors last:border-b-0 hover:bg-white/[0.05] focus-visible:bg-white/[0.1] disabled:cursor-default disabled:hover:bg-transparent"
         >
           <Tile Icon={CATEGORY_ICON[c.id] ?? HardDrive} color={c.color} size={44} />
@@ -249,7 +254,7 @@ export function Disk() {
         <ScanProgressView />
       ) : !summary ? (
         <div className="mt-10 flex items-center gap-10 rounded-[32px] border border-white/10 bg-white/[0.05] p-10 backdrop-blur-xl">
-          <div className="grid size-28 shrink-0 place-items-center rounded-[28px] bg-gradient-to-br from-sky-300 to-blue-600 shadow-2xl">
+          <div className="grid size-28 shrink-0 place-items-center rounded-[28px] bg-gradient-to-br from-sky-400 to-indigo-600 shadow-2xl">
             <HardDrive size={56} className="text-white" />
           </div>
           <div className="flex-1">

@@ -123,7 +123,7 @@ export function SelectionBar({
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           className="pointer-events-none fixed inset-x-0 bottom-8 z-40 flex justify-center"
         >
-          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/10 bg-[#0f1a2e]/85 p-2 pl-6 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/10 bg-[#1b1b23]/85 p-2 pl-6 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
             <span className="mr-2 whitespace-nowrap text-[16px] tabular-nums text-white/80">{summary}</span>
             <button
               type="button"

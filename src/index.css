@@ -6,7 +6,7 @@
 
 /* Fond sur html seulement : un fond sur body masquerait le fond ambiant (z-index négatif). */
 html {
-  background: #050a16;
+  background: #08080c;
 }
 
 body {
