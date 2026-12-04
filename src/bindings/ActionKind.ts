@@ -3,4 +3,4 @@
 /**
  * Type d'action destructrice. Toute nouvelle action passe obligatoirement par l'executor.
  */
-export type ActionKind = "moveToTrash";
+export type ActionKind = "moveToTrash" | "emptyTrash" | "brewUninstallCask" | "disableStartup" | "enableStartup";

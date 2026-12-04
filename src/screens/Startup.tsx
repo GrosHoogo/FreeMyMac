@@ -14,6 +14,7 @@ const GROUPS: { kind: StartupKind; title: string; hint: string }[] = [
 export function Startup() {
   const [items, setItems] = useState<StartupItem[]>([])
   const [busy, setBusy] = useState<string | null>(null)
+  const [note, setNote] = useState<{ id: string; text: string; tone: 'good' | 'warn' } | null>(null)
 
   useEffect(() => {
     api.listStartup().then(setItems)
@@ -21,9 +22,23 @@ export function Startup() {
 
   const set = async (item: StartupItem, enabled: boolean) => {
     setBusy(item.id)
-    const updated = await api.setStartupEnabled(item.id, enabled)
-    setItems((list) => list.map((i) => (i.id === updated.id ? updated : i)))
-    setBusy(null)
+    setNote(null)
+    try {
+      const { item: updated, outcome } = await api.setStartupEnabled(item.id, enabled)
+      setItems((list) => list.map((i) => (i.id === updated.id ? updated : i)))
+      const verb = enabled ? 'réactivé' : 'désactivé'
+      setNote(
+        outcome.status === 'done'
+          ? { id: item.id, text: `${updated.name} ${verb}. Réglage sauvegardé avant modification.`, tone: 'good' }
+          : outcome.status === 'simulated'
+            ? { id: item.id, text: `Simulation : ${item.name} serait ${verb}. Rien n’a changé.`, tone: 'good' }
+            : { id: item.id, text: outcome.message ?? 'Échec', tone: 'warn' },
+      )
+    } catch (e) {
+      setNote({ id: item.id, text: String(e), tone: 'warn' })
+    } finally {
+      setBusy(null)
+    }
   }
 
   const active = items.filter((i) => i.enabled).length
@@ -58,6 +73,9 @@ export function Startup() {
                         )}
                       </div>
                       <div className="truncate font-mono text-xs text-white/40">{i.path}</div>
+                      {note?.id === i.id && (
+                        <div className={`mt-1 text-sm ${note.tone === 'good' ? 'text-emerald-300' : 'text-amber-300'}`}>{note.text}</div>
+                      )}
                     </div>
                     <span className={`w-16 text-right text-sm ${i.enabled ? 'text-emerald-300' : 'text-white/40'}`}>
                       {i.enabled ? 'Actif' : 'Désactivé'}
@@ -71,8 +89,9 @@ export function Startup() {
         })}
         <p className="flex items-start gap-2 text-sm text-white/40">
           <Info size={16} className="mt-0.5 shrink-0" />
-          Maquette : les interrupteurs ne modifient rien sur votre Mac. Le branchement réel (launchctl, éléments
-          d’ouverture) arrive à l’étape 4.
+          Désactiver passe par launchctl : le fichier reste en place et une copie est gardée avant chaque
+          changement. Les services système demandent le mot de passe administrateur (fenêtre de macOS). En mode
+          simulation, rien ne change.
         </p>
       </div>
     </div>

@@ -14,9 +14,9 @@ import type { ScanProgress } from '../bindings/ScanProgress'
 import type { TrashPreview } from '../bindings/TrashPreview'
 import type { Settings } from '../bindings/Settings'
 import type { SystemStatus } from '../bindings/SystemStatus'
-import type { CleanupCategory, Leftover, SimReport, StartupItem, UninstallPreview } from '../types/ui'
+import type { CleanupCategory, SimReport, StartupChange, StartupItem, UninstallPreview } from '../types/ui'
 import { convertFileSrc, invoke } from '@tauri-apps/api/core'
-import { mockEvents, mockInvoke, mockJournal, prepareUninstallPreview, sim } from './mock-api'
+import { mockEvents, mockInvoke } from './mock-api'
 
 export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
@@ -27,17 +27,13 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
   return mockInvoke<T>(cmd, args)
 }
 
-/** Exécution pas encore écrite en Rust (étape 4) : toujours simulée. */
-const simulated = <T>(cmd: string, args?: Record<string, unknown>) => mockInvoke<T>(cmd, args)
-
-// Dans Tauri, l'analyse est réelle : on la transmet à la simulation pour qu'elle
-// travaille sur les vrais éléments (sans jamais les toucher).
-if (isTauri) {
-  sim.apps = []
-  sim.cleanup = []
-  sim.startup = []
-  sim.leftovers = (chosen) =>
-    call<Record<string, Leftover[]>>('scan_leftovers', { appIds: chosen.map((a) => a.id) })
+/** Rapport d'exécution → résultat affiché (ce qui serait libéré, en simulation). */
+export function toSimReport(r: ExecutionReport): SimReport {
+  return {
+    dryRun: r.dryRun,
+    outcomes: r.outcomes.map((o) => ({ target: o.target, status: o.status, message: o.message })),
+    bytes: r.dryRun ? r.plannedBytes : r.freedBytes,
+  }
 }
 
 /** Suit la progression de l'analyse (événement `scan-progress` du backend). */
@@ -71,41 +67,21 @@ export const api = {
   getSettings: () => call<Settings>('get_settings'),
   setDryRun: (enabled: boolean, confirmation?: string) =>
     call<Settings>('set_dry_run', { enabled, confirmation: confirmation ?? null }),
-  listApps: async (refresh = false) => {
-    const apps = await call<AppInfo[]>('list_apps', { refresh })
-    sim.apps = apps
-    return apps
-  },
+  listApps: (refresh = false) => call<AppInfo[]>('list_apps', { refresh }),
   diskUsage: () => call<DiskUsage>('disk_usage'),
   systemStatus: () => call<SystemStatus>('system_status'),
-  readJournal: async (limit = 200) => {
-    const entries = await call<JournalEntry[]>('read_journal', { limit })
-    if (!isTauri) return entries
-    // Dans Tauri, on ajoute les actions simulées en attendant l'étape 4.
-    return [...entries, ...mockJournal].sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit)
-  },
+  readJournal: (limit = 200) => call<JournalEntry[]>('read_journal', { limit }),
   getPlan: (planId: string) => call<ActionPlan>('get_plan', { planId }),
   executePlan: (planId: string) => call<ExecutionReport>('execute_plan', { planId }),
 
-  prepareUninstall: (appIds: string[]) =>
-    isTauri ? prepareUninstallPreview(appIds) : simulated<UninstallPreview>('prepare_uninstall', { appIds }),
-  executeUninstall: (planId: string, leftoverIds: string[]) =>
-    simulated<SimReport>('execute_uninstall', { planId, leftoverIds }),
-  listCleanup: async () => {
-    if (!isTauri) return simulated<CleanupCategory[]>('list_cleanup')
-    const cats = await call<CleanupCategory[]>('scan_cleanup')
-    sim.cleanup = cats
-    return cats
-  },
-  executeCleanup: (itemIds: string[]) => simulated<SimReport>('execute_cleanup', { itemIds }),
-  listStartup: async () => {
-    if (!isTauri) return simulated<StartupItem[]>('list_startup')
-    const real = await call<StartupItem[]>('list_startup')
-    // Les bascules simulées restent visibles tant que l'app est ouverte.
-    const toggled = new Map(sim.startup.map((s) => [s.id, s.enabled]))
-    sim.startup = real.map((s) => ({ ...s, enabled: toggled.get(s.id) ?? s.enabled }))
-    return sim.startup.map((s) => ({ ...s }))
-  },
+  // --- Désinstallation, nettoyage, démarrage : plans préparés et exécutés par le backend ---
+  prepareUninstall: (appIds: string[]) => call<UninstallPreview>('prepare_uninstall', { appIds }),
+  executeUninstall: async (planId: string, leftoverIds: string[]) =>
+    toSimReport(await call<ExecutionReport>('execute_uninstall', { planId, leftoverIds })),
+  listCleanup: () => call<CleanupCategory[]>('scan_cleanup'),
+  executeCleanup: async (itemIds: string[]) => toSimReport(await call<ExecutionReport>('execute_cleanup', { itemIds })),
+  listStartup: () => call<StartupItem[]>('list_startup'),
+  setStartupEnabled: (id: string, enabled: boolean) => call<StartupChange>('set_startup_enabled', { id, enabled }),
   // --- Disque complet ---
   diskScanStart: (root?: string) => call<void>('disk_scan_start', { root: root ?? null }),
   diskScanCancel: () => call<void>('disk_scan_cancel'),
@@ -117,7 +93,4 @@ export const api = {
   revealInFinder: (path: string) => call<void>('reveal_in_finder', { path }),
   openFullDiskAccessSettings: () => call<void>('open_full_disk_access_settings'),
   revealSelf: () => call<void>('reveal_self'),
-
-  setStartupEnabled: (id: string, enabled: boolean) =>
-    simulated<StartupItem>('set_startup_enabled', { id, enabled }),
 }

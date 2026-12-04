@@ -4,7 +4,7 @@
 import { AlertTriangle, FlaskConical, Lock, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { TrashPreview } from '../../bindings/TrashPreview'
-import { api } from '../../lib/api'
+import { api, toSimReport } from '../../lib/api'
 import { formatBytes } from '../../lib/format'
 import { useApp } from '../../store/app'
 import { useDisk } from '../../store/disk'
@@ -41,14 +41,7 @@ export function TrashSheet({ paths, onClose }: { paths: string[]; onClose: () =>
     setPhase('running')
     try {
       const r = await api.executePlan(preview.planId)
-      const sizes = new Map(preview.actions.map((a) => [a.target, a.sizeBytes ?? 0]))
-      setReport({
-        dryRun: r.dryRun,
-        outcomes: r.outcomes.map((o) => ({ target: o.target, status: o.status, message: o.message })),
-        bytes: r.dryRun
-          ? r.outcomes.filter((o) => o.status === 'simulated').reduce((s, o) => s + (sizes.get(o.target) ?? 0), 0)
-          : r.freedBytes,
-      })
+      setReport(toSimReport(r))
       setPhase('done')
       // Seuls les éléments réellement partis sont retirés de l'arbre.
       await forget(r.outcomes.filter((o) => o.status === 'done').map((o) => o.target))

@@ -9,4 +9,8 @@ bundleId: string | null, sizeBytes: number | null,
 /**
  * Pourquoi cette action est proposée (affiché à l'utilisateur).
  */
-reason: string, needsAdmin: boolean, };
+reason: string, needsAdmin: boolean, 
+/**
+ * Paramètre propre au type d'action (nom du cask, label du service).
+ */
+argument: string | null, };

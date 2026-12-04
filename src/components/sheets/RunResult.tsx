@@ -27,7 +27,7 @@ const STATUS = {
 } as const
 
 export function RunResult({ report, verb }: { report: SimReport; verb: string }) {
-  const simulated = report.outcomes.every((o) => o.status === 'simulated')
+  const simulated = report.dryRun
   return (
     <div>
       <div className="flex items-center gap-4 rounded-3xl bg-white/[0.06] p-6">
@@ -39,7 +39,7 @@ export function RunResult({ report, verb }: { report: SimReport; verb: string })
           <p className="text-white/55">
             {simulated
               ? 'Simulation : aucun fichier n’a été modifié. Chaque action est inscrite au journal.'
-              : 'Les fichiers sont dans la Corbeille. Chaque action est inscrite au journal.'}
+              : 'Les fichiers sont dans la Corbeille (récupérables), les réglages .plist sauvegardés. Chaque action est inscrite au journal.'}
           </p>
         </div>
       </div>
