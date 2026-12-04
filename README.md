@@ -99,8 +99,9 @@ There are no pre-built downloads yet. FreeMyMac builds from source in a few minu
 
 **Requirements:** macOS 13 or later, [Node.js](https://nodejs.org) and [Rust](https://rustup.rs).
 
+Clone this repository (the green **Code** button at the top of this page), then:
+
 ```bash
-git clone https://github.com/GrosHoogo/FreeMyMac.git
 cd FreeMyMac
 npm install
 npx tauri build --debug --bundles app
