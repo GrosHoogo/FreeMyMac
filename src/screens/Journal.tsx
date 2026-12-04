@@ -6,7 +6,7 @@ import { api } from '../lib/api'
 import { locale, t } from '../i18n'
 
 const ACTION_LABEL: Record<string, string> = {
-  'app.start': t('Lancement de BroomMyMac'),
+  'app.start': t('Lancement de FreeMyMac'),
   'settings.dryRun': t('Mode simulation'),
   'plan.start': t('Début d’un plan'),
   'plan.end': t('Fin d’un plan'),
@@ -50,7 +50,7 @@ export function Journal() {
       <div className="flex items-end justify-between">
         <div>
           <h1 className="text-6xl font-bold tracking-tight text-white">{t('Journal')}</h1>
-          <p className="mt-3 text-xl text-white/60">{t('Toutes les actions de BroomMyMac, de la plus récente à la plus ancienne.')}</p>
+          <p className="mt-3 text-xl text-white/60">{t('Toutes les actions de FreeMyMac, de la plus récente à la plus ancienne.')}</p>
         </div>
         <div className="flex gap-2">
           {(['all', 'sim', 'real'] as Filter[]).map((f) => (

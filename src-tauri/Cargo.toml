@@ -1,15 +1,15 @@
 [package]
-name = "broommymac"
+name = "freemymac"
 version = "0.1.0"
-description = "BroomMyMac — inventaire, désinstallation et nettoyage pour macOS, 100 % local"
-authors = ["BroomMyMac"]
+description = "FreeMyMac — inventaire, désinstallation et nettoyage pour macOS, 100 % local"
+authors = ["FreeMyMac"]
 license = ""
 repository = ""
 edition = "2024"
 rust-version = "1.92"
 
 [lib]
-name = "broom_lib"
+name = "freemymac_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

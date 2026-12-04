@@ -166,26 +166,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "broommymac"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "libc",
- "log",
- "plist",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-log",
- "tempfile",
- "thiserror 2.0.21",
- "trash",
- "ts-rs",
- "uuid",
-]
-
-[[package]]
 name = "brotli"
 version = "9.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -893,6 +873,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 dependencies = [
  "percent-encoding",
+]
+
+[[package]]
+name = "freemymac"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "libc",
+ "log",
+ "plist",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-log",
+ "tempfile",
+ "thiserror 2.0.21",
+ "trash",
+ "ts-rs",
+ "uuid",
 ]
 
 [[package]]

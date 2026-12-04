@@ -95,7 +95,7 @@ export function Settings() {
         <Card icon={<FlaskConical size={22} />} title={t('Mode simulation')}>
           <div className="flex items-center gap-6">
             <p className="flex-1">
-              {t('Activé, BroomMyMac montre ce qu’il ferait sans rien modifier. Chaque simulation est inscrite au journal.')}
+              {t('Activé, FreeMyMac montre ce qu’il ferait sans rien modifier. Chaque simulation est inscrite au journal.')}
               {!settings.dryRun && <b className="text-red-300"> {t('Désactivé : les actions sont réelles.')}</b>}
             </p>
             <Toggle on={settings.dryRun} onChange={onToggle} label={t('Mode simulation')} />
@@ -114,7 +114,7 @@ export function Settings() {
                     <TriangleAlert size={18} /> {t('Non accordé : l’analyse est partielle.')}
                   </span>
                   <span className="mt-2 block">
-                    {t('macOS cache alors les conteneurs des apps App Store (leur dernière utilisation reste inconnue), la Corbeille, le Bureau et les Documents. « Autoriser… » vous guide : un seul interrupteur à activer, BroomMyMac détecte l’accès tout seul.')}
+                    {t('macOS cache alors les conteneurs des apps App Store (leur dernière utilisation reste inconnue), la Corbeille, le Bureau et les Documents. « Autoriser… » vous guide : un seul interrupteur à activer, FreeMyMac détecte l’accès tout seul.')}
                   </span>
                 </>
               )}
@@ -128,16 +128,16 @@ export function Settings() {
         </Card>
         <Card icon={<Languages size={22} />} title={t('Langue')}>
           <div className="flex items-center gap-6">
-            <p className="flex-1">{t('Langue de l’interface et des messages. BroomMyMac se recharge pour l’appliquer.')}</p>
+            <p className="flex-1">{t('Langue de l’interface et des messages. FreeMyMac se recharge pour l’appliquer.')}</p>
             <LanguagePicker />
           </div>
         </Card>
         <Card icon={<ShieldCheck size={22} />} title={t('Confidentialité')}>
-          {t('100 % local : aucune télémétrie, aucun compte, aucune connexion réseau. Les applications Apple du système, les logiciels de sécurité et BroomMyMac lui-même sont protégés. Les fichiers vont dans la Corbeille par défaut.')}
+          {t('100 % local : aucune télémétrie, aucun compte, aucune connexion réseau. Les applications Apple du système, les logiciels de sécurité et FreeMyMac lui-même sont protégés. Les fichiers vont dans la Corbeille par défaut.')}
         </Card>
         {info && (
           <p className="font-mono text-xs text-white/35">
-            {t('BroomMyMac {version} · plateforme {platform} · données {dir}', { version: info.version, platform: info.platform, dir: info.dataDir })}
+            {t('FreeMyMac {version} · plateforme {platform} · données {dir}', { version: info.version, platform: info.platform, dir: info.dataDir })}
           </p>
         )}
       </div>

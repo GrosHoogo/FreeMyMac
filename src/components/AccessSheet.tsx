@@ -22,7 +22,7 @@ function SettingsRowPreview({ highlight }: { highlight: boolean }) {
       <div className="grid size-9 place-items-center rounded-[10px] bg-gradient-to-br from-sky-400 to-indigo-600">
         <HardDrive size={18} className="text-white" />
       </div>
-      <span className="flex-1 text-[16px] text-white">BroomMyMac</span>
+      <span className="flex-1 text-[16px] text-white">FreeMyMac</span>
       <div className="relative h-7 w-12 rounded-full bg-white/20">
         <motion.div
           className="absolute inset-0 rounded-full bg-[#0a84ff]"
@@ -89,7 +89,7 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet
-      title={phase === 'granted' ? t('Accès accordé') : t('Laissez BroomMyMac voir tout le Mac')}
+      title={phase === 'granted' ? t('Accès accordé') : t('Laissez FreeMyMac voir tout le Mac')}
       subtitle={phase === 'granted' ? t('L’analyse complète démarre.') : t('Une seule autorisation, à donner une fois.')}
       onClose={onClose}
       width="max-w-2xl"
@@ -135,7 +135,7 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
         <div className="space-y-6">
           {phase === 'intro' && (
             <p className="text-[16px] leading-relaxed text-white/65">
-              {t('Sans cet accès, macOS cache à BroomMyMac vos Documents, le Bureau, les Téléchargements et les données des apps : près de la moitié du disque reste invisible. BroomMyMac ne fait que lire ; rien n’est supprimé sans votre accord.')}
+              {t('Sans cet accès, macOS cache à FreeMyMac vos Documents, le Bureau, les Téléchargements et les données des apps : près de la moitié du disque reste invisible. FreeMyMac ne fait que lire ; rien n’est supprimé sans votre accord.')}
             </p>
           )}
           <ol className="space-y-4">
@@ -143,7 +143,7 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
               <Rich text={t('Cliquez sur <b>Ouvrir les Réglages</b> : la bonne page s’ouvre directement.')} />
             </Step>
             <Step n={2} active={phase === 'waiting'} done={false}>
-              <Rich text={t('Activez <b>BroomMyMac</b> dans la liste (mot de passe ou Touch ID demandé par macOS).')} />
+              <Rich text={t('Activez <b>FreeMyMac</b> dans la liste (mot de passe ou Touch ID demandé par macOS).')} />
             </Step>
             <Step n={3} active={phase === 'waiting'} done={false}>
               <Rich text={t('Si macOS propose <b>Quitter et rouvrir</b>, acceptez : l’analyse reprendra toute seule.')} />
@@ -157,7 +157,7 @@ export function AccessSheet({ onClose }: { onClose: () => void }) {
                 animate={{ rotate: 360 }}
                 transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }}
               />
-              {t('En attente de votre autorisation… BroomMyMac la détectera tout seul.')}
+              {t('En attente de votre autorisation… FreeMyMac la détectera tout seul.')}
             </div>
           ) : (
             <p className="flex items-start gap-2 text-sm text-white/40">

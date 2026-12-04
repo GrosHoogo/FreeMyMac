@@ -25,7 +25,7 @@ function AccessBanner() {
       <div className="flex-1 text-[15px] leading-relaxed text-amber-50/80">
         <Rich
           bold="text-amber-100"
-          text={t('<b>Accès complet au disque non accordé.</b> Documents, Bureau, Téléchargements, iCloud et les données des apps restent verrouillés : macOS ne laisse pas BroomMyMac les lire. Activez-le dans Réglages Système : BroomMyMac détecte l’autorisation et lance l’analyse tout seul.')}
+          text={t('<b>Accès complet au disque non accordé.</b> Documents, Bureau, Téléchargements, iCloud et les données des apps restent verrouillés : macOS ne laisse pas FreeMyMac les lire. Activez-le dans Réglages Système : FreeMyMac détecte l’autorisation et lance l’analyse tout seul.')}
         />
       </div>
       <Button variant="primary" onClick={openAccess}>{t('Autoriser…')}</Button>
@@ -260,7 +260,7 @@ export function Disk() {
           <div className="flex-1">
             <p className="text-3xl font-semibold text-white">{t('Analyser tout le Mac')}</p>
             <p className="mt-2 max-w-2xl text-lg leading-relaxed text-white/60">
-              {t('BroomMyMac mesure chaque dossier, puis vous montre où part la place. Rien n’est modifié : vous choisissez ensuite quoi mettre à la Corbeille, avec un aperçu avant chaque action.')}
+              {t('FreeMyMac mesure chaque dossier, puis vous montre où part la place. Rien n’est modifié : vous choisissez ensuite quoi mettre à la Corbeille, avec un aperçu avant chaque action.')}
             </p>
             <p className="mt-3 flex items-center gap-2 text-sm text-white/40">
               <ShieldCheck size={16} /> {t('macOS, iCloud Drive, Mail et Messages restent protégés.')}

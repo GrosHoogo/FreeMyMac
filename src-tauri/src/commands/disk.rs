@@ -291,7 +291,7 @@ pub fn reveal_in_finder(path: String) -> CmdResult<()> {
 }
 
 /// Ouvre Réglages Système › Confidentialité et sécurité › Accès complet au disque.
-/// BroomMyMac ne peut pas s'accorder l'accès lui-même : c'est à l'utilisateur de cocher.
+/// FreeMyMac ne peut pas s'accorder l'accès lui-même : c'est à l'utilisateur de cocher.
 #[tauri::command]
 pub fn open_full_disk_access_settings() -> CmdResult<()> {
     std::process::Command::new("open")
@@ -301,7 +301,7 @@ pub fn open_full_disk_access_settings() -> CmdResult<()> {
     Ok(())
 }
 
-/// Montre BroomMyMac lui-même dans le Finder, pour le glisser dans la liste
+/// Montre FreeMyMac lui-même dans le Finder, pour le glisser dans la liste
 /// « Accès complet au disque » s'il n'y apparaît pas.
 #[tauri::command]
 pub fn reveal_self() -> CmdResult<()> {

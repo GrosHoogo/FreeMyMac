@@ -13,8 +13,9 @@ export function GlassNav() {
   return (
     <header data-tauri-drag-region className="fixed inset-x-0 top-0 z-30 flex h-24 items-center justify-center">
       {/* À gauche : espace pour les boutons de fenêtre macOS. */}
-      <div data-tauri-drag-region className="absolute left-24 text-[15px] font-semibold tracking-tight text-white/80">
-        BroomMyMac
+      <div data-tauri-drag-region className="absolute left-24 flex items-center gap-2 text-[15px] font-semibold tracking-tight text-white/80">
+        <img src="/icon.png" alt="" draggable={false} className="pointer-events-none size-7" />
+        FreeMyMac
       </div>
       <nav
         aria-label={t('Navigation principale')}

@@ -37,7 +37,7 @@ fn fda_probes(home: &Path) -> Vec<PathBuf> {
 }
 
 /// Vrai si au moins un dossier protégé existant se laisse lire. La tentative suffit
-/// aussi à faire apparaître BroomMyMac (décoché) dans la liste des Réglages.
+/// aussi à faire apparaître FreeMyMac (décoché) dans la liste des Réglages.
 pub fn probe_readable(paths: &[PathBuf]) -> bool {
     paths
         .iter()
@@ -168,7 +168,7 @@ impl Platform for MacPlatform {
         let apple = format!(
             "do shell script \"{}\" with administrator privileges with prompt \"{}\" without altering line endings",
             applescript_escape(&script),
-            applescript_escape(tr("BroomMyMac doit modifier des éléments du système."))
+            applescript_escape(tr("FreeMyMac doit modifier des éléments du système."))
         );
         let out = std::process::Command::new("/usr/bin/osascript").args(["-e", &apple]).output()?;
         if !out.status.success() {

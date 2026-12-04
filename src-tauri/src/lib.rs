@@ -38,9 +38,18 @@ pub struct AppState {
     pub uninstalls: Mutex<HashMap<String, model::UninstallPreview>>,
 }
 
-/// Le vrai Mac par défaut. `BROOM_PLATFORM=mock` affiche les données fictives.
+/// L'app s'appelait BroomMyMac (`app.broommymac`) : on reprend son journal,
+/// ses réglages et ses sauvegardes une seule fois, en déplaçant le dossier.
+fn migrate_old_data_dir(data_dir: &std::path::Path) {
+    let Some(old) = data_dir.parent().map(|p| p.join("app.broommymac")) else { return };
+    if old.is_dir() && !data_dir.exists() {
+        let _ = std::fs::rename(&old, data_dir);
+    }
+}
+
+/// Le vrai Mac par défaut. `FREEMYMAC_PLATFORM=mock` affiche les données fictives.
 fn select_platform(home: &std::path::Path, data_dir: &std::path::Path) -> Arc<dyn Platform> {
-    match std::env::var("BROOM_PLATFORM").as_deref() {
+    match std::env::var("FREEMYMAC_PLATFORM").as_deref() {
         Ok("mock") => Arc::new(platform::mock::MockPlatform::new()),
         _ => Arc::new(platform::macos::MacPlatform { home: home.to_path_buf(), data_dir: data_dir.to_path_buf() }),
     }
@@ -56,6 +65,7 @@ pub fn run() {
                 )?;
             }
             let data_dir = app.path().app_data_dir()?;
+            migrate_old_data_dir(&data_dir);
             std::fs::create_dir_all(&data_dir)?;
             let home = app.path().home_dir()?;
             let settings_path = data_dir.join("settings.json");
@@ -123,5 +133,5 @@ pub fn run() {
             commands::actions::set_startup_enabled,
         ])
         .run(tauri::generate_context!())
-        .expect("erreur au lancement de BroomMyMac");
+        .expect("erreur au lancement de FreeMyMac");
 }

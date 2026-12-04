@@ -1,4 +1,4 @@
-# BroomMyMac
+# FreeMyMac
 
 Application macOS pour voir tout ce qui est installé sur le Mac, comprendre ce qui prend de la place pour rien, et le supprimer proprement et sans risque. Interface sombre inspirée de l'Apple TV (tvOS), 100 % locale : aucune télémétrie, aucun compte, aucune connexion réseau.
 
@@ -15,13 +15,13 @@ Application macOS pour voir tout ce qui est installé sur le Mac, comprendre ce 
 
 - Rien n'est supprimé sans aperçu et confirmation ; **mode simulation activé par défaut**.
 - Fichiers envoyés à la Corbeille, jamais effacés directement (seul « Vider la Corbeille » est définitif, avec confirmation).
-- Chaque fichier de réglages `.plist` est copié avant d'être modifié ou mis à la Corbeille (`…/app.broommymac/backups/<plan>/`).
+- Chaque fichier de réglages `.plist` est copié avant d'être modifié ou mis à la Corbeille (`…/app.freemymac/backups/<plan>/`).
 - Droits administrateur seulement pour les éléments système, en une seule demande de mot de passe (fenêtre de macOS).
 - Désinstallation : Corbeille, ou `brew uninstall --cask` pour les apps Homebrew ; les jeux Steam/Epic restent à leur lanceur.
 - Démarrage : `launchctl disable/enable`, le fichier reste en place.
-- Garde-fou unique avant toute action : macOS, iCloud Drive, Mail, Messages, trousseaux, pilotes, runtimes, logiciels de sécurité et BroomMyMac lui-même sont protégés.
+- Garde-fou unique avant toute action : macOS, iCloud Drive, Mail, Messages, trousseaux, pilotes, runtimes, logiciels de sécurité et FreeMyMac lui-même sont protégés.
 - Le frontend ne peut pas fabriquer d'action : il ne transmet que l'identifiant d'un plan préparé et vérifié par le backend.
-- Journal de toutes les actions (`~/Library/Application Support/app.broommymac/journal.jsonl`).
+- Journal de toutes les actions (`~/Library/Application Support/app.freemymac/journal.jsonl`).
 - Sans l'accès complet au disque, les dossiers protégés par macOS ne sont pas ouverts (aucune demande d'autorisation intempestive).
 
 ## Stack
@@ -38,11 +38,11 @@ npm run tauri dev        # l'app réelle
 npm run dev              # l'interface seule dans un navigateur, avec des données fictives
 ```
 
-Pour l'accès complet au disque, compilez un paquet `.app` puis autorisez-le dans Réglages Système (BroomMyMac vous guide) :
+Pour l'accès complet au disque, compilez un paquet `.app` puis autorisez-le dans Réglages Système (FreeMyMac vous guide) :
 
 ```bash
 npx tauri build --debug --bundles app
-open src-tauri/target/debug/bundle/macos/BroomMyMac.app
+open src-tauri/target/debug/bundle/macos/FreeMyMac.app
 ```
 
 Signé avec un certificat de développeur, l'autorisation survit aux recompilations (sans signature, macOS l'oublie à chaque build) :

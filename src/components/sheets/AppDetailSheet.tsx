@@ -89,7 +89,7 @@ export function AppDetailSheet({ appId }: { appId: string }) {
       </div>
       {app.protection && (
         <div className="mt-6 flex items-center gap-3 rounded-2xl bg-amber-400/10 p-4 text-amber-200">
-          <Lock size={18} /> {t('Protégée ({why}) : BroomMyMac ne proposera jamais de la désinstaller.', { why: app.protection })}
+          <Lock size={18} /> {t('Protégée ({why}) : FreeMyMac ne proposera jamais de la désinstaller.', { why: app.protection })}
         </div>
       )}
     </Sheet>

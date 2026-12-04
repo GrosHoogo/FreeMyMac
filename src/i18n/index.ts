@@ -6,7 +6,7 @@ import en from './en'
 
 export type Lang = 'en' | 'fr'
 
-const KEY = 'broom.lang'
+const KEY = 'freemymac.lang'
 
 function readLang(): Lang {
   try {

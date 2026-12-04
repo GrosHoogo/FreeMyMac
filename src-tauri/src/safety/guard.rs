@@ -153,7 +153,7 @@ impl Guard {
             data.push(c);
         }
         for d in data {
-            g.subtrees.push((key(&d), "données de BroomMyMac (journal, sauvegardes)"));
+            g.subtrees.push((key(&d), "données de FreeMyMac (journal, sauvegardes)"));
         }
         g
     }
@@ -220,7 +220,7 @@ mod tests {
     fn guard() -> Guard {
         Guard::new(
             Path::new("/Users/test"),
-            Path::new("/Users/test/Library/Application Support/app.broommymac"),
+            Path::new("/Users/test/Library/Application Support/app.freemymac"),
         )
     }
 
@@ -273,7 +273,7 @@ mod tests {
         assert!(refused("/Users/test/Library/Keychains/login.keychain-db"));
         assert!(refused("/Users/test/Library/Mobile Documents/com~apple~CloudDocs/x"));
         assert!(refused("/Users/test/Library/Mail/V10"));
-        assert!(refused("/Users/test/Library/Application Support/app.broommymac/journal.jsonl"));
+        assert!(refused("/Users/test/Library/Application Support/app.freemymac/journal.jsonl"));
         assert!(refused("/Users/test/Library/Preferences/com.apple.finder.plist"));
         assert!(refused("/Users/test/Library/Containers/com.apple.Notes"));
         // Les restes d'une app Apple désinstallable restent autorisés.

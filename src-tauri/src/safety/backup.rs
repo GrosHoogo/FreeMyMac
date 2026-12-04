@@ -1,6 +1,6 @@
 //! Sauvegarde des fichiers de réglages (.plist) avant toute modification :
 //! l'équivalent macOS de la sauvegarde du registre. Les copies vont dans
-//! `<données de BroomMyMac>/backups/<plan>/`, en gardant le chemin d'origine.
+//! `<données de FreeMyMac>/backups/<plan>/`, en gardant le chemin d'origine.
 
 use std::fs;
 use std::io;

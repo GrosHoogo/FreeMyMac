@@ -1,5 +1,5 @@
 //! Inventaire réel des applications macOS (lecture seule).
-//! Seule écriture : le cache d'icônes dans le dossier de données de BroomMyMac.
+//! Seule écriture : le cache d'icônes dans le dossier de données de FreeMyMac.
 
 use crate::i18n::tr;
 use std::collections::HashMap;

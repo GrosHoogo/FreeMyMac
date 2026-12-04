@@ -18,6 +18,6 @@ hasChildren: boolean,
  */
 unreadable: boolean, 
 /**
- * Raison pour laquelle BroomMyMac refusera de le supprimer (garde-fou).
+ * Raison pour laquelle FreeMyMac refusera de le supprimer (garde-fou).
  */
 protection: string | null, };

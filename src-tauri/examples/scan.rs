@@ -1,10 +1,10 @@
 //! Analyse réelle en ligne de commande (lecture seule), pour vérifier l'inventaire.
 //! Usage : cargo run --example scan -- <dossier-cache-icônes>
-use broom_lib::platform::{macos::MacPlatform, Platform};
+use freemymac_lib::platform::{macos::MacPlatform, Platform};
 
 fn main() {
     let home = std::env::var("HOME").map(std::path::PathBuf::from).unwrap();
-    let data = std::env::args().nth(1).map(std::path::PathBuf::from).unwrap_or_else(|| std::env::temp_dir().join("broom-scan"));
+    let data = std::env::args().nth(1).map(std::path::PathBuf::from).unwrap_or_else(|| std::env::temp_dir().join("freemymac-scan"));
     let p = MacPlatform { home, data_dir: data };
     let t = std::time::Instant::now();
     let apps = p.list_apps(&|_| {}).unwrap();

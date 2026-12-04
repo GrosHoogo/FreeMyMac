@@ -187,7 +187,7 @@ pub struct ExecutionReport {
 pub enum UninstallMethod {
     Trash,
     Brew { command: String },
-    /// Désinstalleur de l'éditeur : BroomMyMac ne le lance pas lui-même.
+    /// Désinstalleur de l'éditeur : FreeMyMac ne le lance pas lui-même.
     Vendor { label: String },
     /// Jeu géré par son lanceur (Steam, Epic) : à désinstaller depuis celui-ci.
     Launcher { label: String },
@@ -435,7 +435,7 @@ pub struct DiskEntry {
     pub has_children: bool,
     /// macOS a refusé la lecture d'au moins une partie de ce dossier.
     pub unreadable: bool,
-    /// Raison pour laquelle BroomMyMac refusera de le supprimer (garde-fou).
+    /// Raison pour laquelle FreeMyMac refusera de le supprimer (garde-fou).
     pub protection: Option<String>,
 }
 

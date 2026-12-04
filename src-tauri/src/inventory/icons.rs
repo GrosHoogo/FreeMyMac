@@ -1,5 +1,5 @@
 //! Icônes d'apps : conversion .icns → PNG (outil système `sips`) et couleur dominante.
-//! Seule écriture de l'inventaire : le cache d'icônes dans le dossier de BroomMyMac.
+//! Seule écriture de l'inventaire : le cache d'icônes dans le dossier de FreeMyMac.
 
 use std::fs;
 use std::hash::{Hash, Hasher};

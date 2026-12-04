@@ -1,8 +1,8 @@
 // Mémoire locale de la demande d'accès complet au disque (préférences d'interface,
 // rien de sensible) : faut-il la proposer au lancement, et relancer l'analyse après.
 
-const PROMPT = 'broom.accessPrompt'
-const AUTOSCAN = 'broom.autoScanAfterAccess'
+const PROMPT = 'freemymac.accessPrompt'
+const AUTOSCAN = 'freemymac.autoScanAfterAccess'
 
 export const promptMode = (): 'ask' | 'never' => (localStorage.getItem(PROMPT) === 'never' ? 'never' : 'ask')
 export const setPromptMode = (m: 'ask' | 'never') => localStorage.setItem(PROMPT, m)

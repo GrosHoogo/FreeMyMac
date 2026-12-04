@@ -332,7 +332,7 @@ mod tests {
     fn env() -> Env {
         let tmp = tempfile::tempdir().unwrap();
         let home = tmp.path().join("home");
-        let data = home.join("Library/Application Support/app.broommymac");
+        let data = home.join("Library/Application Support/app.freemymac");
         fs::create_dir_all(home.join("Library/Caches/com.figma.Desktop")).unwrap();
         fs::write(home.join("Library/Caches/com.figma.Desktop/cache.db"), vec![0u8; 2048]).unwrap();
         fs::create_dir_all(home.join("Library/Preferences")).unwrap();
