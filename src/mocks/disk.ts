@@ -2,6 +2,7 @@
 
 import type { DiskEntry } from '../bindings/DiskEntry'
 import type { DiskSummary } from '../bindings/DiskSummary'
+import { t } from '../i18n'
 
 type M = [name: string, size: number | M[], kind?: DiskEntry['kind']]
 const G = 1e9
@@ -13,11 +14,11 @@ const TREE: M = ['/', [
       ['Documents', [
         ['Projets', [
           ['film-fin-etudes', [['rushes', 18 * G], ['export-final.mov', 6.2 * G, 'file']]],
-          ['site-web', [['node_modules', 1.4 * G], ['3 412 petits fichiers', 90 * MB, 'others']]],
+          ['site-web', [['node_modules', 1.4 * G], ['3,412 small files', 90 * MB, 'others']]],
         ]],
         ['Cours', 4.1 * G],
-        ['Thèse.pdf', 12 * MB, 'file'],
-        ['812 petits fichiers', 380 * MB, 'others'],
+        ['Thesis.pdf', 12 * MB, 'file'],
+        ['812 small files', 380 * MB, 'others'],
       ]],
       ['Downloads', [
         ['Xcode_16.xip', 7.9 * G, 'file'],
@@ -30,7 +31,7 @@ const TREE: M = ['/', [
         ['Application Support', [['Steam', 31 * G], ['Discord', 900 * MB]]],
         ['Mobile Documents', 1.4 * G],
       ]],
-      ['Movies', [['Vacances 2025.mp4', 3.8 * G, 'file']]],
+      ['Movies', [['Vacation 2025.mp4', 3.8 * G, 'file']]],
       ['Pictures', [['Photos Library.photoslibrary', 6.7 * G, 'package']]],
       ['.cargo', 2.4 * G],
     ]],
@@ -67,7 +68,7 @@ function find(path: string): Node | null {
 
 export function mockDiskChildren(path: string): DiskEntry[] {
   const n = find(path)
-  if (!n) throw 'élément introuvable dans l’analyse'
+  if (!n) throw t('élément introuvable dans l’analyse')
   return n.children.map((c) => {
     const p = c.kind === 'others' ? `${path}#petits` : join(path, c.name)
     const isProtected = c.kind === 'others' || PROTECTED.some((x) => p === x || p.startsWith(`${x}/`)) || ['/', '/Users', '/Users/demo', '/Users/demo/Documents', '/Users/demo/Library', '/Applications', '/Library'].includes(p)
@@ -80,7 +81,7 @@ export function mockDiskChildren(path: string): DiskEntry[] {
       modifiedAt: new Date(Date.now() - (c.size % 900) * 86_400_000).toISOString(),
       hasChildren: c.children.length > 0,
       unreadable: false,
-      protection: isProtected ? (c.kind === 'others' ? 'regroupement de petits fichiers' : 'dossier protégé (maquette)') : null,
+      protection: isProtected ? (c.kind === 'others' ? t('regroupement de petits fichiers') : t('dossier protégé (maquette)')) : null,
     }
   })
 }
@@ -112,18 +113,18 @@ export function mockDiskSummary(): DiskSummary {
   const s = (p: string) => find(p)?.size ?? 0
   const h = (p: string) => s(`/Users/demo/${p}`)
   const cats: [string, string, string, string, number, string | null][] = [
-    ['applications', 'Applications', 'Apps installées dans Applications', '#FF5F57', s('/Applications'), '/Applications'],
-    ['documents', 'Documents', 'Votre dossier Documents', '#FF9F43', h('Documents'), '/Users/demo/Documents'],
-    ['downloads', 'Téléchargements', 'Votre dossier Téléchargements', '#FECA57', h('Downloads'), '/Users/demo/Downloads'],
-    ['photos', 'Photos et images', 'Dossier Images et photothèque', '#FFD32A', h('Pictures'), '/Users/demo/Pictures'],
-    ['movies', 'Vidéos', 'Dossier Vidéos', '#C56CF0', h('Movies'), '/Users/demo/Movies'],
-    ['icloud', 'iCloud Drive', 'Copies locales de vos fichiers iCloud (protégé)', '#48DBFB', h('Library/Mobile Documents'), '/Users/demo/Library/Mobile Documents'],
-    ['developer', 'Développement', 'Xcode, simulateurs, Docker, Homebrew, caches npm/cargo…', '#2ED573', h('Library/Developer') + h('.cargo') + s('/opt/homebrew'), '/Users/demo/Library/Developer'],
-    ['library', 'Données des apps', 'Bibliothèque : réglages, caches et données des apps', '#A4B0BE', h('Library') - h('Library/Developer') - h('Library/Mobile Documents'), '/Users/demo/Library'],
-    ['macos', 'macOS', 'Le système lui-même (protégé)', '#DFE4EA', s('/System'), '/System'],
-    ['system', 'Données système', 'Mémoire virtuelle, journaux, caches système, Bibliothèque partagée…', '#57606F', s('/private') + s('/Library'), '/private'],
-    ['hidden_volumes', 'Volumes système cachés', 'Démarrage, récupération, mémoire virtuelle et mises à jour de macOS (protégé)', '#B8C2CC', 10.5 * G, null],
-    ['unmeasured', 'Réservé par macOS', 'Index Spotlight, historique des versions, instantanés et espace purgeable : fermés à toutes les apps', '#5B6577', 3.5 * G, null],
+    ['applications', 'Applications', t('Apps installées dans Applications'), '#FF5F57', s('/Applications'), '/Applications'],
+    ['documents', 'Documents', t('Votre dossier Documents'), '#FF9F43', h('Documents'), '/Users/demo/Documents'],
+    ['downloads', t('Téléchargements'), t('Votre dossier Téléchargements'), '#FECA57', h('Downloads'), '/Users/demo/Downloads'],
+    ['photos', t('Photos et images'), t('Dossier Images et photothèque'), '#FFD32A', h('Pictures'), '/Users/demo/Pictures'],
+    ['movies', t('Vidéos'), t('Dossier Vidéos'), '#C56CF0', h('Movies'), '/Users/demo/Movies'],
+    ['icloud', 'iCloud Drive', t('Copies locales de vos fichiers iCloud (protégé)'), '#48DBFB', h('Library/Mobile Documents'), '/Users/demo/Library/Mobile Documents'],
+    ['developer', t('Développement'), t('Xcode, simulateurs, Docker, Homebrew, caches npm/cargo…'), '#2ED573', h('Library/Developer') + h('.cargo') + s('/opt/homebrew'), '/Users/demo/Library/Developer'],
+    ['library', t('Données des apps'), t('Bibliothèque : réglages, caches et données des apps'), '#A4B0BE', h('Library') - h('Library/Developer') - h('Library/Mobile Documents'), '/Users/demo/Library'],
+    ['macos', 'macOS', t('Le système lui-même (protégé)'), '#DFE4EA', s('/System'), '/System'],
+    ['system', t('Données système'), t('Mémoire virtuelle, journaux, caches système, Bibliothèque partagée…'), '#57606F', s('/private') + s('/Library'), '/private'],
+    ['hidden_volumes', t('Volumes système cachés'), t('Démarrage, récupération, mémoire virtuelle et mises à jour de macOS (protégé)'), '#B8C2CC', 10.5 * G, null],
+    ['unmeasured', t('Réservé par macOS'), t('Index Spotlight, historique des versions, instantanés et espace purgeable : fermés à toutes les apps'), '#5B6577', 3.5 * G, null],
   ]
   return {
     root: '/',

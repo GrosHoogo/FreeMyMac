@@ -17,8 +17,8 @@ const SORTS: { id: SortKey; label: string }[] = [
 ]
 const SIZES: { id: SizeFilter; label: string }[] = [
   { id: 'all', label: t('Toutes tailles') },
-  { id: 'over1g', label: '> 1 Go' },
-  { id: 'over10g', label: '> 10 Go' },
+  { id: 'over1g', label: t('> 1 Go') },
+  { id: 'over10g', label: t('> 10 Go') },
 ]
 const AGES: { id: AgeFilter; label: string }[] = [
   { id: 'all', label: t('Toutes') },

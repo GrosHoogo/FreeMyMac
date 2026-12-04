@@ -18,7 +18,8 @@ const plans = new Map<string, UninstallPreview>()
 const diskPlans = new Map<string, TrashPreview>()
 let diskScanned = false
 /** Maquette : l'accès est « accordé » quelques secondes après l'ouverture des Réglages. */
-let mockFda = false
+// `?fda` dans l'URL : démarre avec l'accès complet (captures d'écran de démonstration).
+let mockFda = typeof location !== 'undefined' && new URLSearchParams(location.search).has('fda')
 
 /** Événements simulés (progression de l'analyse du disque) pour le navigateur. */
 export const mockEvents = new EventTarget()
@@ -55,7 +56,7 @@ function report(items: Item[]): ExecutionReport {
       actionId: crypto.randomUUID(),
       target: i.target,
       status: i.refusal ? ('refused' as const) : ('simulated' as const),
-      message: i.refusal ?? 'maquette : rien n’a été modifié',
+      message: i.refusal ?? t('maquette : rien n’a été modifié'),
     })),
   }
 }
@@ -88,7 +89,7 @@ function uninstallMethod(app: AppInfo): UninstallMethod {
     case 'epic':
       return { kind: 'launcher', label: 'Epic Games Launcher' }
     case 'pkg':
-      if (app.publisher === 'Adobe') return { kind: 'vendor', label: 'Désinstalleur Adobe Creative Cloud' }
+      if (app.publisher === 'Adobe') return { kind: 'vendor', label: t('Désinstalleur Adobe Creative Cloud') }
       return { kind: 'trash' }
     default:
       return { kind: 'trash' }
@@ -135,11 +136,11 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       if (!preview) throw 'plan introuvable ou déjà exécuté'
       await delay(500)
       const keep = new Set(args.leftoverIds as string[])
-      const items: Item[] = preview.targets.flatMap((t) => [
-        t.method.kind === 'launcher' || t.method.kind === 'vendor'
-          ? { target: t.app.path, bytes: 0, refusal: `à désinstaller avec ${t.method.label}` }
-          : { target: t.app.path, bytes: t.app.sizeBytes ?? 0 },
-        ...t.leftovers.filter((l) => keep.has(l.id)).map((l) => ({ target: l.path, bytes: l.sizeBytes })),
+      const items: Item[] = preview.targets.flatMap((tg) => [
+        tg.method.kind === 'launcher' || tg.method.kind === 'vendor'
+          ? { target: tg.app.path, bytes: 0, refusal: t('à désinstaller avec {label}', { label: tg.method.label }) }
+          : { target: tg.app.path, bytes: tg.app.sizeBytes ?? 0 },
+        ...tg.leftovers.filter((l) => keep.has(l.id)).map((l) => ({ target: l.path, bytes: l.sizeBytes })),
       ])
       items.forEach((i) => log('uninstall', i.target, i.refusal ? 'refused' : 'simulated'))
       return report(items) as T
@@ -201,7 +202,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
         if (paths.some((o) => o !== p && p.startsWith(`${o}/`))) continue
         const size = mockDiskSize(p)
         if (p.startsWith('/System') || p.includes('Mobile Documents')) {
-          preview.refused.push({ path: p, reason: 'dossier protégé (maquette)' })
+          preview.refused.push({ path: p, reason: t('dossier protégé (maquette)') })
           continue
         }
         preview.actions.push({
@@ -210,7 +211,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
           target: p,
           bundleId: null,
           sizeBytes: size,
-          reason: 'choisi dans l’explorateur du disque',
+          reason: t('choisi dans l’explorateur du disque'),
           needsAdmin: !p.startsWith('/Users/'),
           argument: null,
         })
@@ -231,7 +232,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
         plannedBytes: preview.totalBytes,
         outcomes: preview.actions.map((a) => {
           log('MoveToTrash', a.target, 'simulated')
-          return { actionId: a.id, target: a.target, status: 'simulated' as const, message: 'maquette : rien n’a été modifié' }
+          return { actionId: a.id, target: a.target, status: 'simulated' as const, message: t('maquette : rien n’a été modifié') }
         }),
       }
       return result as T

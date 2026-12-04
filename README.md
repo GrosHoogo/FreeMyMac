@@ -1,84 +1,199 @@
-# FreeMyMac
+<p align="center">
+  <img src=".github/assets/banner.png" alt="FreeMyMac: reclaim gigabytes without the risk" width="100%">
+</p>
 
-Application macOS pour voir tout ce qui est installé sur le Mac, comprendre ce qui prend de la place pour rien, et le supprimer proprement et sans risque. Interface sombre inspirée de l'Apple TV (tvOS), 100 % locale : aucune télémétrie, aucun compte, aucune connexion réseau.
+<p align="center">
+  <b>The Mac cleaner that shows you everything before it touches anything.</b><br>
+  See what fills your disk, uninstall apps with their leftovers and clear the junk you don't need,<br>
+  with a preview, a simulation mode and the Trash as a safety net.
+</p>
 
-## Fonctionnalités
+<p align="center">
+  <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-000000?style=flat-square&logo=apple&logoColor=white">
+  <img alt="100% local" src="https://img.shields.io/badge/100%25-local-2ea44f?style=flat-square">
+  <img alt="No telemetry" src="https://img.shields.io/badge/telemetry-none-2ea44f?style=flat-square">
+  <img alt="Built with Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white">
+  <img alt="Rust" src="https://img.shields.io/badge/Rust-backend-B7410E?style=flat-square&logo=rust&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black">
+</p>
 
-- **Applications** : inventaire réel (Applications, Homebrew, paquets .pkg, App Store, jeux Steam et Epic) avec icône, éditeur, version, taille sur le disque, date d'installation et dernière utilisation (« inconnue » plutôt qu'inventée). Tri, recherche, filtres, dédoublonnage.
-- **Tableau de bord** : espace disque, apps les plus lourdes, suggestions « probablement inutiles » avec la raison affichée.
-- **Disque** : explorateur de tout le Mac façon Réglages › Stockage : barre de répartition, catégories, arborescence du plus gros au plus petit, mise à la Corbeille avec aperçu.
-- **Nettoyage** : caches, Xcode, vieux installeurs, journaux, Homebrew, gros fichiers.
-- **Démarrage** : agents et services lancés au démarrage.
-- **Désinstallation** : détection des restes (préférences, caches, conteneurs…) avec un niveau de confiance.
+<p align="center">
+  <a href="#-features">Features</a> ·
+  <a href="#-safety-first">Safety</a> ·
+  <a href="#-get-started">Get started</a> ·
+  <a href="#-faq">FAQ</a> ·
+  <a href="#-development">Development</a>
+</p>
 
-## Sécurité
+<br>
 
-- Rien n'est supprimé sans aperçu et confirmation ; **mode simulation activé par défaut**.
-- Fichiers envoyés à la Corbeille, jamais effacés directement (seul « Vider la Corbeille » est définitif, avec confirmation).
-- Chaque fichier de réglages `.plist` est copié avant d'être modifié ou mis à la Corbeille (`…/app.freemymac/backups/<plan>/`).
-- Droits administrateur seulement pour les éléments système, en une seule demande de mot de passe (fenêtre de macOS).
-- Désinstallation : Corbeille, ou `brew uninstall --cask` pour les apps Homebrew ; les jeux Steam/Epic restent à leur lanceur.
-- Démarrage : `launchctl disable/enable`, le fichier reste en place.
-- Garde-fou unique avant toute action : macOS, iCloud Drive, Mail, Messages, trousseaux, pilotes, runtimes, logiciels de sécurité et FreeMyMac lui-même sont protégés.
-- Le frontend ne peut pas fabriquer d'action : il ne transmet que l'identifiant d'un plan préparé et vérifié par le backend.
-- Journal de toutes les actions (`~/Library/Application Support/app.freemymac/journal.jsonl`).
-- Sans l'accès complet au disque, les dossiers protégés par macOS ne sont pas ouverts (aucune demande d'autorisation intempestive).
+<p align="center">
+  <img src=".github/assets/tour.webp" alt="A tour of FreeMyMac: home, suggestions and the applications library" width="100%">
+</p>
 
-## Stack
+## ✨ Why FreeMyMac?
 
-Tauri 2 · Rust · React 19 · TypeScript · Tailwind CSS 4 · Framer Motion · Zustand. Les types partagés sont générés de Rust vers TypeScript avec `ts-rs` (`src/bindings/`).
+Most Mac cleaners ask you to trust a big **Clean** button. FreeMyMac does the opposite: it shows its work.
 
-## Lancer
+|                                  | Typical cleaner                  | **FreeMyMac**                                                    |
+| -------------------------------- | -------------------------------- | ---------------------------------------------------------------- |
+| What gets deleted                | A total and a progress bar       | **Every file, its size and why it's listed**, before anything runs |
+| First run                        | Deletes for real                 | **Simulation mode is on by default**: nothing moves             |
+| Where files go                   | Often erased straight away       | **The Trash**, so you can put them back                          |
+| Settings files (`.plist`)        | Gone                             | **Backed up** before they're changed or moved                    |
+| Your data                        | Accounts, analytics, upsells     | **No account, no telemetry, no network connection**              |
+| Uncertain matches                | Ticked "to be thorough"          | **Never ticked**: you decide                                     |
 
-Prérequis : macOS 13+, Node.js, Rust (`rustup`).
+## 🚀 Features
+
+### Uninstall apps, leftovers included
+
+Pick an app and FreeMyMac finds what it left behind: caches, preferences, containers, saved state, logs, launch agents and helpers. Each leftover gets a confidence level, and only exact matches are ticked. Homebrew apps are removed with `brew uninstall --cask`, and Steam and Epic games are handed back to their launcher.
+
+<p align="center">
+  <img src=".github/assets/uninstall.webp" alt="Uninstalling two apps with their leftovers in simulation mode" width="100%">
+</p>
+
+### See where every gigabyte goes
+
+A full-disk explorer in the spirit of *System Settings › Storage*, but one that actually lets you dig in. You get a breakdown bar, clear categories (Developer, App data, System Data and more) and a tree sorted from largest to smallest. Select anything that isn't protected and send it to the Trash, with a preview first.
+
+<p align="center">
+  <img src=".github/assets/disk.webp" alt="Scanning the disk and drilling down to Xcode's DerivedData" width="100%">
+</p>
+
+### Clean up the safe stuff
+
+App caches, Xcode build data and simulators, old installers in Downloads, logs, the Homebrew cache, the Trash and very large files are grouped by category, with every file listed. Only what's safe to regenerate is pre-selected. Large files and the Trash never are.
+
+<p align="center">
+  <img src=".github/assets/cleanup.webp" alt="Simulating an Xcode cleanup" width="100%">
+</p>
+
+### And more
+
+- **Applications library**: every app from `/Applications`, Homebrew, `.pkg` installers, the App Store, Steam and Epic, with its size on disk, install date and last use. When the last use is unknown, the app says so instead of guessing.
+- **Smart suggestions**: apps you probably don't need, each with the reason shown ("Last played 1 year ago", "Takes 137 GB").
+- **Startup items**: login items, background agents and system services, turned off with `launchctl` and back on at any time. The file stays in place.
+- **Activity log**: every scan, simulation and real action, newest first.
+- **English and French**, switchable in Settings.
+- **A TV-style interface**: a dark, focus-driven UI inspired by Apple TV, fully keyboard-navigable.
+
+## 🛡 Safety first
+
+FreeMyMac was designed around one rule: **nothing is deleted without a preview and your confirmation.**
+
+- **Simulation mode is on by default.** To turn it off you type a confirmation phrase. Every simulated run is logged exactly like a real one.
+- **The Trash, not `rm`.** Files are moved to the Trash. Only "Empty Trash" is permanent, and it asks first.
+- **Backups.** Every `.plist` settings file is copied before it's changed or moved, to `~/Library/Application Support/app.freemymac/backups/<plan>/`.
+- **One safety guard for every action.** macOS, iCloud Drive, Mail, Messages, keychains, drivers, shared runtimes, security software and FreeMyMac itself are refused, even if a plan asks for them. Paths are checked again after symlinks are resolved, so a link can't sneak around the guard.
+- **The interface can't invent actions.** The Rust backend builds and checks every plan. The UI only sends back the plan's ID.
+- **Admin rights only when needed**, in a single macOS password prompt for the whole plan.
+- **Everything is logged** to `~/Library/Application Support/app.freemymac/journal.jsonl`.
+- **Read-only scans.** Without Full Disk Access, folders protected by macOS are skipped instead of triggering a pile of permission pop-ups.
+
+## 📦 Get started
+
+There are no pre-built downloads yet. FreeMyMac builds from source in a few minutes.
+
+**Requirements:** macOS 13 or later, [Node.js](https://nodejs.org) and [Rust](https://rustup.rs).
 
 ```bash
+git clone https://github.com/GrosHoogo/FreeMyMac.git
+cd FreeMyMac
 npm install
-npm run tauri dev        # l'app réelle
-npm run dev              # l'interface seule dans un navigateur, avec des données fictives
-```
-
-Pour l'accès complet au disque, compilez un paquet `.app` puis autorisez-le dans Réglages Système (FreeMyMac vous guide) :
-
-```bash
 npx tauri build --debug --bundles app
 open src-tauri/target/debug/bundle/macos/FreeMyMac.app
 ```
 
-Signé avec un certificat de développeur, l'autorisation survit aux recompilations (sans signature, macOS l'oublie à chaque build) :
+To see your whole disk, FreeMyMac needs **Full Disk Access**. The app walks you through it: it opens the right page in System Settings and notices on its own when you flip the switch.
+
+> [!TIP]
+> Want to try the interface first? `npm run dev` opens it in your browser with **demo data**. Nothing on your Mac is read or changed.
+
+## ❓ FAQ
+
+<details>
+<summary><b>Will it delete something important?</b></summary>
+<br>
+Not without you seeing it first. Simulation mode is on until you turn it off. Every action is previewed, files go to the Trash, settings files are backed up, and a safety guard refuses system and personal-data locations no matter what a plan asks for.
+</details>
+
+<details>
+<summary><b>Why does it need Full Disk Access?</b></summary>
+<br>
+macOS hides Documents, Desktop, Downloads, iCloud and app containers from every app by default, which is close to half of a typical disk. FreeMyMac only reads them to measure sizes. No app can grant itself this permission, so you stay in control, and you can revoke it at any time.
+</details>
+
+<details>
+<summary><b>Does it send any data anywhere?</b></summary>
+<br>
+No. There's no account, no analytics, no update check and no network request. Everything runs on your Mac.
+</details>
+
+<details>
+<summary><b>What about apps installed with Homebrew, or games from Steam?</b></summary>
+<br>
+Homebrew casks are removed with <code>brew uninstall --cask</code> so Homebrew stays consistent. Steam and Epic games are left to their launcher, and FreeMyMac tells you where to uninstall them.
+</details>
+
+<details>
+<summary><b>Why does the build need a signing certificate?</b></summary>
+<br>
+It doesn't. But macOS ties Full Disk Access to the app's signature. Unsigned builds lose the permission every time you rebuild. If you have an Apple Development certificate, sign your local builds:
 
 ```bash
-APPLE_SIGNING_IDENTITY="<empreinte du certificat Apple Development>" npx tauri build --debug --bundles app
+APPLE_SIGNING_IDENTITY="<your Apple Development certificate>" npx tauri build --debug --bundles app
 ```
+</details>
 
-## Tests
+## 🧑‍💻 Development
 
 ```bash
-npm test                 # interface (Vitest)
-npm run test:rust        # backend (cargo test), régénère aussi src/bindings/
+npm run tauri dev        # the real app, with hot reload
+npm run dev              # the interface only, in a browser, with demo data
+npm test                 # UI tests (Vitest)
+npm run test:rust        # backend tests (cargo test), also regenerates src/bindings/
 npm run lint             # oxlint
 ```
 
-Analyses réelles en ligne de commande (lecture seule) :
+Real scans from the command line (read-only):
 
 ```bash
 cd src-tauri
-cargo run --example scan     # inventaire des apps
-cargo run --example disk     # arbre du disque et catégories
+cargo run --example scan     # app inventory
+cargo run --example disk     # disk tree and categories
 ```
 
-## Structure
+**Stack:** [Tauri 2](https://tauri.app) · Rust · React 19 · TypeScript · Tailwind CSS 4 · Framer Motion · Zustand. Shared types are generated from Rust to TypeScript with [`ts-rs`](https://github.com/Aleph-Alpha/ts-rs).
+
+<details>
+<summary><b>Project structure</b></summary>
 
 ```
-src/                 interface React
-  screens/           Accueil, Applications, Disque, Nettoyage, Démarrage, Journal, Réglages
-  components/        cartes tvOS, panneaux, explorateur du disque
-  lib/api.ts         client typé (Tauri, ou maquette dans un navigateur)
-  bindings/          types générés depuis Rust
+src/                 React interface
+  screens/           Home, Applications, Disk, Cleanup, Startup, Log, Settings
+  components/        TV-style cards, sheets, disk explorer
+  i18n/              English and French (French source text, English dictionary)
+  lib/api.ts         typed client (Tauri, or demo data in a browser)
+  bindings/          types generated from Rust
 src-tauri/src/
-  safety/            garde-fou, liste protégée, exécuteur, journal, réglages
-  inventory/         inventaire des apps
-  scan/              nettoyage, restes, démarrage, arbre du disque
-  platform/          accès au système (macOS réel, ou maquette)
-  commands/          commandes appelées par l'interface
+  safety/            safety guard, protected list, executor, log, settings, backups
+  inventory/         app inventory
+  scan/              cleanup, leftovers, startup items, disk tree
+  platform/          system access (real macOS, or a mock)
+  commands/          commands called by the interface
+  i18n.rs            backend translations
 ```
+</details>
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Before opening a PR, please run `npm test`, `npm run test:rust` and `npm run lint`. Any change that can delete files must go through the safety guard and come with a test.
+
+<br>
+
+<p align="center">
+  <img src="design/app-icon.png" width="72" alt=""><br>
+  <sub>Made for people who like their Mac clean <i>and</i> their files safe.</sub>
+</p>

@@ -70,7 +70,7 @@ function Row({ e, depth, parentSize }: { e: DiskEntry; depth: number; parentSize
         role="checkbox"
         aria-checked={selected}
         aria-disabled={!selectable}
-        aria-label={`Choisir ${e.name}`}
+        aria-label={t('Choisir {name}', { name: e.name })}
         title={inherited ? t('Inclus avec le dossier parent choisi') : (e.protection ?? t('Choisir pour la Corbeille'))}
         onClick={(ev) => {
           ev.stopPropagation()

@@ -2,6 +2,7 @@
 
 import type { AppInfo } from '../bindings/AppInfo'
 import type { CleanupCategory, Leftover, StartupItem } from '../types/ui'
+import { plural, t } from '../i18n'
 
 const GB = 1e9
 const MB = 1e6
@@ -27,7 +28,7 @@ export function mockLeftovers(app: AppInfo): Leftover[] {
       kind: 'applicationSupport',
       sizeBytes: r('s', 900 * MB) + 2 * MB,
       confidence: 'medium',
-      reason: `Dossier portant le nom de l'app « ${n} »`,
+      reason: t('Dossier portant le nom de l’app « {name} »', { name: n }),
       needsAdmin: false,
     },
     {
@@ -37,7 +38,7 @@ export function mockLeftovers(app: AppInfo): Leftover[] {
       kind: 'caches',
       sizeBytes: r('c', 600 * MB) + MB,
       confidence: 'high',
-      reason: `Correspond exactement à l'identifiant ${id}`,
+      reason: t('Correspond exactement à l’identifiant {id}', { id }),
       needsAdmin: false,
     },
     {
@@ -47,7 +48,7 @@ export function mockLeftovers(app: AppInfo): Leftover[] {
       kind: 'preferences',
       sizeBytes: r('p', 80_000) + 1_000,
       confidence: 'high',
-      reason: `Correspond exactement à l'identifiant ${id}`,
+      reason: t('Correspond exactement à l’identifiant {id}', { id }),
       needsAdmin: false,
     },
     {
@@ -57,7 +58,7 @@ export function mockLeftovers(app: AppInfo): Leftover[] {
       kind: 'savedState',
       sizeBytes: r('st', 400_000) + 4_000,
       confidence: 'high',
-      reason: `Correspond exactement à l'identifiant ${id}`,
+      reason: t('Correspond exactement à l’identifiant {id}', { id }),
       needsAdmin: false,
     },
     {
@@ -67,7 +68,7 @@ export function mockLeftovers(app: AppInfo): Leftover[] {
       kind: 'logs',
       sizeBytes: r('l', 40 * MB) + 10_000,
       confidence: 'medium',
-      reason: `Dossier portant le nom de l'app « ${n} »`,
+      reason: t('Dossier portant le nom de l’app « {name} »', { name: n }),
       needsAdmin: false,
     },
   ]
@@ -79,7 +80,7 @@ export function mockLeftovers(app: AppInfo): Leftover[] {
       kind: 'containers',
       sizeBytes: r('ct', 1.5 * GB) + 5 * MB,
       confidence: 'high',
-      reason: 'Conteneur sandbox créé par macOS pour cette app',
+      reason: t('Conteneur sandbox créé par macOS pour cette app'),
       needsAdmin: false,
     })
   }
@@ -92,7 +93,7 @@ export function mockLeftovers(app: AppInfo): Leftover[] {
         kind: 'launchAgent',
         sizeBytes: 1_200,
         confidence: 'high',
-        reason: "Service de mise à jour lancé à l'ouverture de session",
+        reason: t("Service de mise à jour lancé à l'ouverture de session"),
         needsAdmin: false,
       },
       {
@@ -102,7 +103,7 @@ export function mockLeftovers(app: AppInfo): Leftover[] {
         kind: 'helper',
         sizeBytes: 3 * MB,
         confidence: 'high',
-        reason: 'Outil privilégié installé par l’app',
+        reason: t('Outil privilégié installé par l’app'),
         needsAdmin: true,
       },
     )
@@ -113,8 +114,8 @@ export function mockLeftovers(app: AppInfo): Leftover[] {
 export const mockCleanup: CleanupCategory[] = [
   {
     id: 'caches',
-    title: 'Caches des applications',
-    description: 'Fichiers temporaires que les apps recréent au besoin.',
+    title: t('Caches des applications'),
+    description: t('Fichiers temporaires que les apps recréent au besoin.'),
     accentColor: '#3B82F6',
     icon: 'caches',
     permanent: false,
@@ -130,22 +131,22 @@ export const mockCleanup: CleanupCategory[] = [
   {
     id: 'xcode',
     title: 'Xcode',
-    description: 'Builds intermédiaires, anciennes archives et simulateurs inutilisés.',
+    description: t('Builds intermédiaires, anciennes archives et simulateurs inutilisés.'),
     accentColor: '#1C7CF4',
     icon: 'xcode',
     permanent: false,
     needsAdmin: false,
     items: [
       { id: 'x1', label: 'DerivedData', path: '~/Library/Developer/Xcode/DerivedData', sizeBytes: 18.4 * GB, modifiedAt: '2026-11-29T20:00:00Z', preselected: true },
-      { id: 'x2', label: 'Simulateurs iOS 17 (non disponibles)', path: '~/Library/Developer/CoreSimulator/Devices', sizeBytes: 9.7 * GB, modifiedAt: '2025-03-04T10:00:00Z', preselected: true },
-      { id: 'x3', label: 'Archives de 2024', path: '~/Library/Developer/Xcode/Archives/2024', sizeBytes: 3.1 * GB, modifiedAt: '2024-10-14T10:00:00Z', preselected: false },
+      { id: 'x2', label: t('Simulateurs iOS 17 (non disponibles)'), path: '~/Library/Developer/CoreSimulator/Devices', sizeBytes: 9.7 * GB, modifiedAt: '2025-03-04T10:00:00Z', preselected: true },
+      { id: 'x3', label: t('Archives de 2024'), path: '~/Library/Developer/Xcode/Archives/2024', sizeBytes: 3.1 * GB, modifiedAt: '2024-10-14T10:00:00Z', preselected: false },
       { id: 'x4', label: 'Device Support iOS 16', path: '~/Library/Developer/Xcode/iOS DeviceSupport', sizeBytes: 6.2 * GB, modifiedAt: '2024-02-02T10:00:00Z', preselected: true },
     ],
   },
   {
     id: 'downloads',
-    title: 'Vieux installeurs',
-    description: 'Fichiers .dmg, .pkg et .zip de plus de 30 jours dans Téléchargements.',
+    title: t('Vieux installeurs'),
+    description: t('Fichiers .dmg, .pkg et .zip de plus de 30 jours dans Téléchargements.'),
     accentColor: '#F59E0B',
     icon: 'downloads',
     permanent: false,
@@ -159,45 +160,45 @@ export const mockCleanup: CleanupCategory[] = [
   },
   {
     id: 'logs',
-    title: 'Journaux',
-    description: 'Fichiers de logs des apps et rapports de plantage anciens.',
+    title: t('Journaux'),
+    description: t('Fichiers de logs des apps et rapports de plantage anciens.'),
     accentColor: '#8B5CF6',
     icon: 'logs',
     permanent: false,
     needsAdmin: false,
     items: [
-      { id: 'l1', label: 'Logs utilisateur', path: '~/Library/Logs', sizeBytes: 820 * MB, modifiedAt: '2026-12-04T08:00:00Z', preselected: true },
-      { id: 'l2', label: 'Rapports de diagnostic', path: '~/Library/Logs/DiagnosticReports', sizeBytes: 140 * MB, modifiedAt: '2026-11-21T08:00:00Z', preselected: true },
+      { id: 'l1', label: t('Logs utilisateur'), path: '~/Library/Logs', sizeBytes: 820 * MB, modifiedAt: '2026-12-04T08:00:00Z', preselected: true },
+      { id: 'l2', label: t('Rapports de diagnostic'), path: '~/Library/Logs/DiagnosticReports', sizeBytes: 140 * MB, modifiedAt: '2026-11-21T08:00:00Z', preselected: true },
     ],
   },
   {
     id: 'brew',
     title: 'Homebrew',
-    description: 'Anciennes versions et téléchargements gardés en cache (brew cleanup).',
+    description: t('Anciennes versions et téléchargements gardés en cache (brew cleanup).'),
     accentColor: '#FBB040',
     icon: 'brew',
     permanent: false,
     needsAdmin: false,
     items: [
-      { id: 'b1', label: 'Cache des téléchargements', path: '~/Library/Caches/Homebrew', sizeBytes: 2.3 * GB, modifiedAt: '2026-11-30T10:00:00Z', preselected: true },
+      { id: 'b1', label: t('Cache des téléchargements'), path: '~/Library/Caches/Homebrew', sizeBytes: 2.3 * GB, modifiedAt: '2026-11-30T10:00:00Z', preselected: true },
     ],
   },
   {
     id: 'trash',
-    title: 'Corbeille',
-    description: 'Vider la Corbeille est définitif : ces fichiers ne pourront pas être récupérés.',
+    title: t('Corbeille'),
+    description: t('Vider la Corbeille est définitif : ces fichiers ne pourront pas être récupérés.'),
     accentColor: '#EF4444',
     icon: 'trash',
     permanent: true,
     needsAdmin: false,
     items: [
-      { id: 't1', label: '214 éléments', path: '~/.Trash', sizeBytes: 4.6 * GB, modifiedAt: '2026-12-01T10:00:00Z', preselected: false },
+      { id: 't1', label: plural(214, '{n} élément', '{n} éléments'), path: '~/.Trash', sizeBytes: 4.6 * GB, modifiedAt: '2026-12-01T10:00:00Z', preselected: false },
     ],
   },
   {
     id: 'large',
-    title: 'Gros fichiers',
-    description: 'Fichiers de plus de 1 Go dans votre dossier. À vérifier un par un.',
+    title: t('Gros fichiers'),
+    description: t('Fichiers de plus de 1 Go dans votre dossier. À vérifier un par un.'),
     accentColor: '#14B8A6',
     icon: 'large',
     permanent: false,
@@ -205,7 +206,7 @@ export const mockCleanup: CleanupCategory[] = [
     items: [
       { id: 'g1', label: 'montage_final_v3.mov', path: '~/Movies/montage_final_v3.mov', sizeBytes: 24.1 * GB, modifiedAt: '2023-08-09T10:00:00Z', preselected: false },
       { id: 'g2', label: 'ubuntu-24.04-desktop-arm64.iso', path: '~/Downloads/ubuntu-24.04-desktop-arm64.iso', sizeBytes: 6.1 * GB, modifiedAt: '2024-06-02T10:00:00Z', preselected: false },
-      { id: 'g3', label: 'Sauvegarde iPhone', path: '~/Library/Application Support/MobileSync/Backup', sizeBytes: 38.5 * GB, modifiedAt: '2025-04-30T10:00:00Z', preselected: false },
+      { id: 'g3', label: t('Sauvegarde iPhone'), path: '~/Library/Application Support/MobileSync/Backup', sizeBytes: 38.5 * GB, modifiedAt: '2025-04-30T10:00:00Z', preselected: false },
     ],
   },
 ]
