@@ -6,7 +6,8 @@ background.png, background@2x.png et background.tiff (les deux résolutions réu
 pour un fond net sur écran Retina).
 
 Le Finder écrit le nom des icônes en noir sur une image de fond, même en mode
-sombre : sur un fond foncé, une carte claire est posée derrière chaque icône.
+sombre : sur un fond foncé, une carte claire est posée derrière chaque icône ;
+sur un fond clair, la flèche et la consigne passent en bleu.
 """
 
 import subprocess
@@ -45,11 +46,12 @@ def card_box(cx: int, scale: int) -> list[float]:
 
 def draw(scale: int) -> Image.Image:
     w, h = W * scale, H * scale
-    dark = WALLPAPER.exists()
-    if dark:
+    if WALLPAPER.exists():
         base = ImageOps.fit(Image.open(WALLPAPER).convert("RGB"), (w, h), Image.LANCZOS)
     else:
         base = gradient(w, h)
+    # Fond foncé ou clair : luminosité moyenne de l'image.
+    dark = base.convert("L").resize((1, 1), Image.BOX).getpixel((0, 0)) < 128
     img = base.convert("RGBA")
 
     if dark:
@@ -70,7 +72,7 @@ def draw(scale: int) -> Image.Image:
         edge = ImageDraw.Draw(img)
         for cx in (APP_X, APPS_X):
             edge.rounded_rectangle(card_box(cx, scale), radius=r, outline=(255, 255, 255, 255), width=scale)
-    else:
+    elif not WALLPAPER.exists():
         # Halos bleus derrière les deux icônes (calque déjà bleu : pas de gris au flou).
         glow = Image.new("RGBA", (w, h), (70, 130, 255, 0))
         g = ImageDraw.Draw(glow)
@@ -82,7 +84,7 @@ def draw(scale: int) -> Image.Image:
     # Flèche et consigne sur un calque à part, pour que leur transparence soit respectée.
     layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    accent = (255, 255, 255, 230) if dark else (47, 99, 255, 110)
+    accent = (255, 255, 255, 230) if dark else (47, 99, 255, 150)
     y = ICON_Y * scale
     x0, x1 = (APP_X + 84) * scale, (APPS_X - 84) * scale
     d.line([(x0, y), (x1 - 2 * scale, y)], fill=accent, width=round(1.5 * scale))
@@ -99,7 +101,7 @@ def draw(scale: int) -> Image.Image:
     if dark:
         pill, border, ink = (255, 255, 255, 38), (255, 255, 255, 90), (255, 255, 255, 255)
     else:
-        pill, border, ink = (47, 99, 255, 26), (47, 99, 255, 60), (30, 76, 214, 255)
+        pill, border, ink = (255, 255, 255, 150), (47, 99, 255, 70), (30, 76, 214, 255)
     d.rounded_rectangle(box, radius=(box[3] - box[1]) / 2, fill=pill, outline=border, width=scale)
     d.text((w / 2, cy), TEXT, font=f, fill=ink, anchor="mm")
     return Image.alpha_composite(img, layer).convert("RGB")
