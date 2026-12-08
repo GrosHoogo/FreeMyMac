@@ -190,6 +190,7 @@ APPLE_SIGNING_IDENTITY="<your certificate>" npm run app
 npm run tauri dev        # the real app, with hot reload
 npm run app              # builds and opens FreeMyMac.app (needed for Full Disk Access)
 npm run dmg              # release build, packaged as a .dmg to install
+npm run dmg:public       # same .dmg, ad-hoc signed: no personal certificate, to publish
 npm run dev              # the interface only, in a browser, with demo data
 npm test                 # UI tests (Vitest)
 npm run test:rust        # backend tests (cargo test), also regenerates src/bindings/

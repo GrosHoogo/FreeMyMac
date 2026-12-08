@@ -3,15 +3,25 @@
 # fenêtre soignée : fond Retina (design/dmg), icônes de 96 pt, fenêtre compacte.
 # Signé avec votre certificat Apple Development s'il y en a un : l'accès complet
 # au disque accordé à FreeMyMac reste valable d'une version à l'autre.
+#
+# PUBLIC=1 (npm run dmg:public) prépare un .dmg à publier : signature ad hoc,
+# car un certificat Apple Development contient le nom et l'e-mail de son
+# titulaire. Sans notarisation, macOS demande de toute façon une confirmation
+# au premier lancement sur un autre Mac.
 set -e
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 
-if [ -z "$APPLE_SIGNING_IDENTITY" ]; then
+if [ "$PUBLIC" = 1 ]; then
+  export APPLE_SIGNING_IDENTITY="-"
+elif [ -z "$APPLE_SIGNING_IDENTITY" ]; then
   id=$(security find-identity -v -p codesigning 2>/dev/null | awk '/Apple Development/ { print $2; exit }')
   if [ -n "$id" ]; then export APPLE_SIGNING_IDENTITY="$id"; fi
 fi
 
+# Les chemins des sources compilées (dont le dossier personnel) sont réécrits
+# pour ne pas laisser le nom d'utilisateur dans le binaire.
+export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$HOME=~"
 npx tauri build --bundles app
 
 VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
@@ -73,5 +83,5 @@ sync
 hdiutil detach -quiet "$DEVICE"
 rm -f "$OUT"
 hdiutil convert -quiet "$WORK/rw.dmg" -format UDZO -imagekey zlib-level=9 -o "$OUT"
-if [ -n "$APPLE_SIGNING_IDENTITY" ]; then codesign --sign "$APPLE_SIGNING_IDENTITY" "$OUT"; fi
+if [ -n "$APPLE_SIGNING_IDENTITY" ] && [ "$APPLE_SIGNING_IDENTITY" != "-" ]; then codesign --sign "$APPLE_SIGNING_IDENTITY" "$OUT"; fi
 echo "$OUT"
