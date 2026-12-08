@@ -73,7 +73,13 @@ A full-disk explorer in the spirit of *System Settings › Storage*, but one tha
 
 ### Clean up the safe stuff
 
-App caches, Xcode build data and simulators, old installers in Downloads, logs, the Homebrew cache, the Trash and very large files are grouped by category, with every file listed. Only what's safe to regenerate is pre-selected. Large files and the Trash never are.
+Everything is grouped into three sections, with every file listed before anything moves:
+
+- **System**: app caches, logs, old installers in Downloads and the Trash.
+- **Developer space**: Xcode build data, simulators whose iOS version is gone, `node_modules` and Rust `target` folders of your projects (pre-selected only when the project has been idle for 30 days), and the caches of Homebrew, npm, Yarn, pnpm, Cargo, pip, Go, CocoaPods and Gradle. Docker's virtual disk is shown with the `docker system prune` command to run yourself: FreeMyMac never touches it.
+- **Your files**: large files over 100 MB with filters (over 500 MB, over 1 GB, not opened in a year, in Downloads); **duplicates**, compared byte by byte, with the newest copy of each group kept; and **leftovers of apps you already deleted**, found in `~/Library` only when no app from the same developer is still installed.
+
+Only what's safe to regenerate is pre-selected. Your own files and the Trash never are, except the extra copies of an exact duplicate.
 
 <p align="center">
   <img src=".github/assets/cleanup.webp" alt="Simulating an Xcode cleanup" width="100%">
@@ -192,7 +198,7 @@ src/                 React interface
 src-tauri/src/
   safety/            safety guard, protected list, executor, log, settings, backups
   inventory/         app inventory
-  scan/              cleanup, leftovers, startup items, disk tree
+  scan/              cleanup, developer space, duplicates, deleted-app leftovers, startup items, disk tree
   platform/          system access (real macOS, or a mock)
   commands/          commands called by the interface
   i18n.rs            backend translations

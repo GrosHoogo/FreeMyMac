@@ -87,8 +87,8 @@ impl Platform for MacPlatform {
             .collect()
     }
 
-    fn scan_cleanup(&self) -> Vec<CleanupCategory> {
-        cleanup::scan(&self.home, self.full_disk_access())
+    fn scan_cleanup(&self, installed: Option<&[AppInfo]>) -> Vec<CleanupCategory> {
+        cleanup::scan(&self.home, self.full_disk_access(), installed)
     }
 
     fn list_startup(&self, installed: &[AppInfo]) -> Vec<StartupItem> {

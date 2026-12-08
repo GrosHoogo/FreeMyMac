@@ -146,7 +146,8 @@ pub async fn execute_cleanup(app: AppHandle, item_ids: Vec<String>) -> CmdResult
         let cats = st.cleanup_cache.lock().unwrap().clone();
         let mut actions = Vec::new();
         for c in &cats {
-            for i in c.items.iter().filter(|i| item_ids.contains(&i.id)) {
+            // Un élément « à faire soi-même » (Docker) n'est jamais exécuté.
+            for i in c.items.iter().filter(|i| i.manual.is_none() && item_ids.contains(&i.id)) {
                 actions.push(if c.permanent {
                     action(ActionKind::EmptyTrash, &i.path, Some(i.size_bytes), &c.title, false)
                 } else {

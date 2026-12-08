@@ -7,6 +7,7 @@ import { formatRelative } from '../lib/format'
 import { rows, suggestions } from '../lib/insights'
 import { useApp } from '../store/app'
 import { t } from '../i18n'
+import { safeBytes } from '../lib/cleanup'
 
 export function Dashboard() {
   const apps = useApp((s) => s.apps)
@@ -20,12 +21,8 @@ export function Dashboard() {
   const sugg = useMemo(() => suggestions(apps, undefined, fda), [apps, fda])
   const r = useMemo(() => rows(apps, undefined, fda), [apps, fda])
   const appsPart = sugg.reduce((s, x) => s + (x.app.sizeBytes ?? 0), 0)
-  // Seuls les éléments sûrs (cochés par défaut, hors Corbeille) comptent dans l'estimation.
-  const cleanupPart = cleanup
-    .filter((c) => !c.permanent)
-    .flatMap((c) => c.items)
-    .filter((i) => i.preselected)
-    .reduce((s, i) => s + i.sizeBytes, 0)
+  // Seuls les éléments sûrs (cochés par défaut, recréables) comptent dans l'estimation.
+  const cleanupPart = safeBytes(cleanup)
 
   return (
     <div className="pb-24">

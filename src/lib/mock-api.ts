@@ -158,7 +158,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       return sim.cleanup as T
     case 'execute_cleanup': {
       const ids = new Set(args.itemIds as string[])
-      const items = sim.cleanup.flatMap((c) => c.items).filter((i) => ids.has(i.id))
+      const items = sim.cleanup.flatMap((c) => c.items).filter((i) => ids.has(i.id) && !i.manual)
       await delay(400)
       items.forEach((i) => log('cleanup', i.path, 'simulated'))
       return report(items.map((i) => ({ target: i.path, bytes: i.sizeBytes }))) as T

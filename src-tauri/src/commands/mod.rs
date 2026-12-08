@@ -204,11 +204,13 @@ pub async fn scan_cleanup(app: AppHandle, refresh: Option<bool>) -> CmdResult<Ve
                 return cached;
             }
         }
-        let mut cats = st.platform.scan_cleanup();
+        let installed = st.apps_cache.lock().unwrap().clone();
+        let mut cats = st.platform.scan_cleanup(installed.as_deref());
         for c in &mut cats {
-            // Vider la Corbeille est une action à part (pas une mise à la Corbeille).
+            // Vider la Corbeille est une action à part (pas une mise à la Corbeille),
+            // et un élément « à faire soi-même » n'est jamais touché.
             if !c.permanent {
-                c.items.retain(|i| st.guard.check_path(Path::new(&i.path)).is_ok());
+                c.items.retain(|i| i.manual.is_some() || st.guard.check_path(Path::new(&i.path)).is_ok());
             }
         }
         cats.retain(|c| !c.items.is_empty());

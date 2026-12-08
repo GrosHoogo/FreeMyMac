@@ -11,8 +11,11 @@ use std::time::SystemTime;
 use chrono::{DateTime, Utc};
 
 pub mod cleanup;
+pub mod dev;
 pub mod disktree;
+pub mod duplicates;
 pub mod leftovers;
+pub mod orphans;
 pub mod startup;
 pub mod vdf;
 

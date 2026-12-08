@@ -38,7 +38,8 @@ pub trait Platform: Send + Sync {
     fn system_status(&self) -> SystemStatus;
     /// Restes des apps `targets` (identifiants), parmi l'inventaire `installed`.
     fn scan_leftovers(&self, installed: &[AppInfo], targets: &[String]) -> HashMap<String, Vec<Leftover>>;
-    fn scan_cleanup(&self) -> Vec<CleanupCategory>;
+    /// `installed` : inventaire des apps s'il est connu (restes d'apps supprimées).
+    fn scan_cleanup(&self, installed: Option<&[AppInfo]>) -> Vec<CleanupCategory>;
     fn list_startup(&self, installed: &[AppInfo]) -> Vec<StartupItem>;
     /// Nom du cask Homebrew qui a installé l'app `app_path`, s'il y en a un.
     fn brew_cask_for(&self, _app_path: &Path) -> Option<String> {

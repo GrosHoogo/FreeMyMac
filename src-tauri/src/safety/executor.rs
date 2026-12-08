@@ -267,7 +267,7 @@ mod tests {
         fn scan_leftovers(&self, _i: &[AppInfo], _t: &[String]) -> HashMap<String, Vec<Leftover>> {
             HashMap::new()
         }
-        fn scan_cleanup(&self) -> Vec<CleanupCategory> {
+        fn scan_cleanup(&self, _installed: Option<&[AppInfo]>) -> Vec<CleanupCategory> {
             vec![]
         }
         fn list_startup(&self, _i: &[AppInfo]) -> Vec<StartupItem> {

@@ -339,6 +339,33 @@ pub struct CleanupItem {
     pub size_bytes: u64,
     pub modified_at: Option<DateTime<Utc>>,
     pub preselected: bool,
+    /// Précision affichée sous le nom (dossier du projet, copie gardée…).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub detail: Option<String>,
+    /// Doublons : chemin de la copie gardée, commun à tout le groupe.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub keep: Option<String>,
+    /// Date de dernière ouverture connue de Spotlight.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub opened_at: Option<DateTime<Utc>>,
+    /// À nettoyer soi-même avec cette commande : FreeMyMac n'y touche pas.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub manual: Option<String>,
+}
+
+/// Section de l'écran Nettoyage.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum CleanupGroup {
+    #[default]
+    System,
+    Developer,
+    Files,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, TS)]
@@ -351,7 +378,12 @@ pub enum CleanupIcon {
     Downloads,
     Xcode,
     Large,
-    Brew,
+    Packages,
+    Simulator,
+    Projects,
+    Docker,
+    Duplicates,
+    Orphans,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, TS)]
@@ -363,6 +395,8 @@ pub struct CleanupCategory {
     pub description: String,
     pub accent_color: String,
     pub icon: CleanupIcon,
+    #[serde(default)]
+    pub group: CleanupGroup,
     /// Suppression définitive (vider la Corbeille).
     pub permanent: bool,
     pub needs_admin: bool,

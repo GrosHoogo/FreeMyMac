@@ -49,7 +49,7 @@ impl Platform for MockPlatform {
         HashMap::new()
     }
 
-    fn scan_cleanup(&self) -> Vec<CleanupCategory> {
+    fn scan_cleanup(&self, _installed: Option<&[AppInfo]>) -> Vec<CleanupCategory> {
         Vec::new()
     }
 
