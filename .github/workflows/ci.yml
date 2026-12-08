@@ -3,7 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', '.github/assets/**', 'design/**']
   pull_request:
+    paths-ignore: ['**.md', '.github/assets/**', 'design/**']
 
 permissions:
   contents: read
@@ -15,7 +17,8 @@ concurrency:
 jobs:
   frontend:
     name: Interface (types, lint, tests)
-    runs-on: macos-latest
+    # The interface does not depend on macOS: a Linux runner starts faster.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
