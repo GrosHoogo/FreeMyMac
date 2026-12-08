@@ -115,6 +115,9 @@ FreeMyMac was designed around one rule: **nothing is deleted without a preview a
 - **Everything is logged** to `~/Library/Application Support/app.freemymac/journal.jsonl`.
 - **Read-only scans.** Without Full Disk Access, folders protected by macOS are skipped instead of triggering a pile of permission pop-ups.
 
+> [!WARNING]
+> **Use at your own risk.** FreeMyMac moves and deletes files on your Mac. You decide what gets removed: always review what is selected before confirming, and keep a backup (Time Machine, for example). The authors and contributors are not responsible for any data loss, damage or other problem caused by using FreeMyMac. See the [License](#-license).
+
 ## 📦 Get started
 
 There are no pre-built downloads yet. FreeMyMac builds from source in a few minutes.
@@ -234,6 +237,8 @@ Issues and pull requests are welcome. Before opening a PR, please run `npm test`
 ## 📄 License
 
 FreeMyMac is released under the [MIT License](LICENSE). Use it, fork it, ship it.
+
+The software is provided **"as is", without warranty of any kind**. In no event shall the authors or contributors be liable for any claim, damages or other liability, including the loss of files or data, arising from the use of FreeMyMac.
 
 <br>
 
