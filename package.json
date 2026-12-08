@@ -12,6 +12,7 @@
     "test": "vitest run",
     "tauri": "tauri",
     "app": "sh scripts/app.sh",
+    "dmg": "sh scripts/dmg.sh",
     "test:rust": "cd src-tauri && cargo test"
   },
   "dependencies": {
