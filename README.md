@@ -120,7 +120,13 @@ FreeMyMac was designed around one rule: **nothing is deleted without a preview a
 
 ## 📦 Get started
 
-There are no pre-built downloads yet. FreeMyMac builds from source in a few minutes.
+### Download
+
+Grab the `.dmg` from the [latest release](../../releases/latest). It runs on Apple Silicon and Intel Macs (macOS 13 or later). Open it and drag FreeMyMac onto **Applications**: double-clicking it inside the disk image only runs it from there.
+
+FreeMyMac is not notarized by Apple yet, so macOS blocks the first launch. Open **System Settings → Privacy & Security** and click **Open Anyway**.
+
+### Build from source
 
 **Requirements:** macOS 13 or later, [Node.js](https://nodejs.org) and [Rust](https://rustup.rs).
 
@@ -192,7 +198,7 @@ APPLE_SIGNING_IDENTITY="<your certificate>" npm run app
 ```bash
 npm run tauri dev        # the real app, with hot reload
 npm run app              # builds and opens FreeMyMac.app (needed for Full Disk Access)
-npm run dmg              # release build, packaged as a .dmg to install
+npm run dmg              # universal release build (Apple Silicon + Intel), as a .dmg
 npm run dmg:public       # same .dmg, ad-hoc signed: no personal certificate, to publish
 npm run dev              # the interface only, in a browser, with demo data
 npm test                 # UI tests (Vitest)
@@ -232,7 +238,7 @@ src-tauri/src/
 
 ## 🤝 Contributing
 
-Issues and pull requests are welcome. Before opening a PR, please run `npm test`, `npm run test:rust` and `npm run lint`. Any change that can delete files must go through the safety guard and come with a test.
+Issues and pull requests are welcome. Before opening a PR, please run `npm test`, `npm run test:rust` and `npm run lint` (GitHub runs them too on every push and pull request). Any change that can delete files must go through the safety guard and come with a test.
 
 ## 📄 License
 

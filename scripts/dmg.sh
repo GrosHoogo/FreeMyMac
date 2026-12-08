@@ -1,5 +1,6 @@
 #!/bin/sh
-# Compile FreeMyMac en version finale et produit un .dmg à installer, avec une
+# Compile FreeMyMac en version finale, universelle (Mac Apple Silicon et Intel),
+# et produit un .dmg à installer, avec une
 # fenêtre soignée : fond Retina (design/dmg), icônes de 96 pt, fenêtre compacte.
 # Signé avec votre certificat Apple Development s'il y en a un : l'accès complet
 # au disque accordé à FreeMyMac reste valable d'une version à l'autre.
@@ -22,12 +23,12 @@ fi
 # Les chemins des sources compilées (dont le dossier personnel) sont réécrits
 # pour ne pas laisser le nom d'utilisateur dans le binaire.
 export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$HOME=~"
-npx tauri build --bundles app
+npx tauri build --target universal-apple-darwin --bundles app
 
 VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
-BUNDLE="$ROOT/src-tauri/target/release/bundle"
+BUNDLE="$ROOT/src-tauri/target/universal-apple-darwin/release/bundle"
 APP="$BUNDLE/macos/FreeMyMac.app"
-OUT="$BUNDLE/dmg/FreeMyMac_${VERSION}_$(uname -m).dmg"
+OUT="$BUNDLE/dmg/FreeMyMac_${VERSION}_universal.dmg"
 VOLUME="FreeMyMac"
 # Dossier de travail propre à cette exécution (jamais réutilisé ni effacé à l'aveugle).
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/freemymac-dmg.XXXXXX")
