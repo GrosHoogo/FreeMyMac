@@ -82,7 +82,13 @@ Everything is grouped into three sections, with every file listed before anythin
 Only what's safe to regenerate is pre-selected. Your own files and the Trash never are, except the extra copies of an exact duplicate.
 
 <p align="center">
-  <img src=".github/assets/cleanup.webp" alt="Simulating an Xcode cleanup" width="100%">
+  <img src=".github/assets/cleanup.webp" alt="The Cleanup screen: the Developer space section (Xcode, old simulators, project dependencies, package caches, Docker) and the Your files section (large files, duplicates, leftovers of deleted apps)" width="100%">
+</p>
+
+Duplicates are shown in groups: the copy that stays is named at the top of each group, and only the extra copies are ticked.
+
+<p align="center">
+  <img src=".github/assets/duplicates.webp" alt="Duplicate files grouped by the copy that is kept" width="100%">
 </p>
 
 ### And more
@@ -91,6 +97,7 @@ Only what's safe to regenerate is pre-selected. Your own files and the Trash nev
 - **Smart suggestions**: apps you probably don't need, each with the reason shown ("Last played 1 year ago", "Takes 137 GB").
 - **Startup items**: login items, background agents and system services, turned off with `launchctl` and back on at any time. The file stays in place.
 - **Activity log**: every scan, simulation and real action, newest first.
+- **Full Disk Access, asked once**: the app walks you through it the first time, then never asks again. A button in Settings removes the permission whenever you want.
 - **English and French**, switchable in Settings.
 - **A sidebar that stays out of the way**: a floating glass rail with one icon per screen. Hover for the name, or jump with <kbd>⌘1</kbd>–<kbd>⌘7</kbd>.
 - **A TV-style interface**: a dark, focus-driven UI inspired by Apple TV, fully keyboard-navigable.
@@ -119,9 +126,10 @@ Clone this repository (the green **Code** button at the top of this page), then:
 ```bash
 cd FreeMyMac
 npm install
-npx tauri build --debug --bundles app
-open src-tauri/target/debug/bundle/macos/FreeMyMac.app
+npm run app
 ```
+
+`npm run app` builds `FreeMyMac.app` and opens it. The app lands in `src-tauri/target/debug/bundle/macos/`: drag it to `/Applications` if you like.
 
 To see your whole disk, FreeMyMac needs **Full Disk Access**. The app walks you through it: it opens the right page in System Settings and notices on its own when you flip the switch.
 
@@ -149,6 +157,18 @@ No. There's no account, no analytics, no update check and no network request. Ev
 </details>
 
 <details>
+<summary><b>Why isn't Full Disk Access detected when I run <code>npm run tauri dev</code>?</b></summary>
+<br>
+In development the app runs as a bare program, not as <code>FreeMyMac.app</code>, so macOS applies the permission of the terminal that launched it. Use <code>npm run app</code> to get the real app: it shows up in System Settings and keeps its permission between builds.
+</details>
+
+<details>
+<summary><b>How are duplicates found, and which copy is kept?</b></summary>
+<br>
+Files of 1 MB or more with the same size are compared by a quick fingerprint of their start and end, then byte by byte. Only exact copies are listed. The newest copy of each group is kept. Files that only live in iCloud are skipped, so nothing gets downloaded, and so are dependency folders like <code>node_modules</code>.
+</details>
+
+<details>
 <summary><b>What about apps installed with Homebrew, or games from Steam?</b></summary>
 <br>
 Homebrew casks are removed with <code>brew uninstall --cask</code> so Homebrew stays consistent. Steam and Epic games are left to their launcher, and FreeMyMac tells you where to uninstall them.
@@ -157,10 +177,10 @@ Homebrew casks are removed with <code>brew uninstall --cask</code> so Homebrew s
 <details>
 <summary><b>Why does the build need a signing certificate?</b></summary>
 <br>
-It doesn't. But macOS ties Full Disk Access to the app's signature. Unsigned builds lose the permission every time you rebuild. If you have an Apple Development certificate, sign your local builds:
+It doesn't. But macOS ties Full Disk Access to the app's signature. Unsigned builds lose the permission every time you rebuild. `npm run app` signs with your Apple Development certificate automatically when you have one in your keychain. To pick another one:
 
 ```bash
-APPLE_SIGNING_IDENTITY="<your Apple Development certificate>" npx tauri build --debug --bundles app
+APPLE_SIGNING_IDENTITY="<your certificate>" npm run app
 ```
 </details>
 
@@ -179,7 +199,7 @@ Real scans from the command line (read-only):
 
 ```bash
 cd src-tauri
-cargo run --example scan     # app inventory
+cargo run --example scan     # app inventory and cleanup categories
 cargo run --example disk     # disk tree and categories
 ```
 

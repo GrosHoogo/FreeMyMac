@@ -1,6 +1,6 @@
 [package]
 name = "freemymac"
-version = "0.1.0"
+version = "0.2.0"
 description = "FreeMyMac — inventaire, désinstallation et nettoyage pour macOS, 100 % local"
 authors = ["FreeMyMac"]
 license = "MIT"
